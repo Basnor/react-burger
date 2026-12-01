@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useDrop } from "react-dnd";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@ya.praktikum/react-developer-burger-ui-components";
-import { nanoid } from "nanoid";
+import { nanoid } from "@reduxjs/toolkit";
 
 import styles from "./burger-constructor.module.css";
 import BurgerConstructorBuns from "./components/burger-constructor-buns";
