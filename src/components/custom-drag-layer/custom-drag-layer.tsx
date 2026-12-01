@@ -1,7 +1,7 @@
 import React from "react";
 import type { CSSProperties } from "react";
-import { useDragLayer, XYCoord } from "react-dnd";
-import { Identifier } from "dnd-core";
+import { useDragLayer } from "react-dnd";
+import type { DragLayerMonitor, XYCoord } from "react-dnd";
 
 import IngredientItem from "../burger-ingredients/components/ingredient-item";
 import ToppingItem from "../burger-constructor/components/topping-item";
@@ -17,7 +17,7 @@ const layerStyles: CSSProperties = {
 };
 
 function getItemStyles(
-  itemType: Identifier | null,
+  itemType: ReturnType<DragLayerMonitor["getItemType"]>,
   initialOffset: XYCoord | null,
   currentOffset: XYCoord | null
 ) {

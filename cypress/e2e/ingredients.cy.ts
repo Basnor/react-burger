@@ -1,3 +1,5 @@
+export {};
+
 describe("burger ingredients", () => {
   beforeEach(function () {
     cy.viewport(1920, 1024);
