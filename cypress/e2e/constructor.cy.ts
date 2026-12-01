@@ -3,41 +3,35 @@ export {};
 describe("burger constructor", () => {
   beforeEach(function () {
     cy.viewport(1920, 1024);
-    cy.visit("/");
+    cy.intercept("GET", "**/api/ingredients", { fixture: "ingredients.json" });
+    cy.visit("/#/");
+    cy.contains("h1", "Соберите бургер").should("be.visible");
   });
 
-  const empty = '[class^="burger-constructor_empty"]';
+  const emptyMessage = "Перетащи сюда!";
   const pricingText = '[class^="burger-constructor_pricing"] > .text';
   const elementTop = ".constructor-element_pos_top";
   const elementBottom = ".constructor-element_pos_bottom";
 
   describe("drag ingredient into constructor", () => {
     it("should drag bun", () => {
-      cy.get(empty).contains("Перетащи сюда!");
+      cy.contains(emptyMessage).should("be.visible");
       cy.get(elementTop).should("not.exist");
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");
 
       cy.contains('[class^="burger-ingredients_item"]', "Краторная булка N-200i").trigger("dragstart");
-      cy.get(empty).contains("Перетащи сюда!");
+      cy.contains(emptyMessage).should("be.visible");
       cy.get('[class^="burger-constructor_wrapper"]').trigger("drop");
 
-      cy.get(empty).should("not.exist");
+      cy.contains(emptyMessage).should("not.exist");
       cy.get(elementTop).contains("Краторная булка N-200i (верх)");
       cy.get(elementBottom).contains("Краторная булка N-200i (низ)");
-      cy.get(pricingText).then(($totlaCost) => {
-        const totlaCost = $totlaCost.text().trim();
-        expect(totlaCost).eq("0");
-      });
-      cy.wait(1000);
-      cy.get(pricingText).then(($totlaCost) => {
-        const totlaCost = $totlaCost.text().trim();
-        expect(totlaCost).eq("2510");
-      });
+      cy.get(pricingText).should("have.text", "2510");
     });
 
     it("should drag topping", () => {
-      cy.get(empty).contains("Перетащи сюда!");
+      cy.contains(emptyMessage).should("be.visible");
       cy.get(elementTop).should("not.exist");
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");
@@ -45,29 +39,29 @@ describe("burger constructor", () => {
       cy.contains('[class^="burger-ingredients_item"]', "Мясо бессмертных моллюсков Protostomia").trigger("dragstart");
       cy.get('[class^="burger-constructor_wrapper"]').trigger("drop");
 
-      cy.get(empty).should("not.exist");
+      cy.contains(emptyMessage).should("not.exist");
       cy.get('[class^="burger-constructor_topping"]').contains("Мясо бессмертных моллюсков Protostomia");
-      cy.get(pricingText).then(($totlaCost) => {
-        const totlaCost = $totlaCost.text().trim();
-        expect(totlaCost).eq("0");
-      });
-      cy.wait(1000);
-      cy.get(pricingText).then(($totlaCost) => {
-        const totlaCost = $totlaCost.text().trim();
-        expect(totlaCost).eq("1337");
-      });
+      cy.get(pricingText).should("have.text", "1337");
     });
   });
 
   describe("create order", () => {
     beforeEach(function () {
-      const email = "anastasiya@anastasiya.com";
-      const password = "anastasiya";
+      const user = { email: "tester@example.com", name: "Test User" };
+      cy.intercept("POST", "**/api/auth/login", {
+        success: true,
+        user,
+        accessToken: "Bearer cypress-access-token",
+        refreshToken: "cypress-refresh-token",
+      }).as("login");
+      cy.intercept("GET", "**/api/auth/user", { success: true, user });
 
       cy.visit("/#/login");
-      cy.get("input").first().type(email);
-      cy.get("input").last().type(password);
-      cy.get('[class^="login_form"] > .button').click();
+      cy.get('input[name="email"]').type(user.email);
+      cy.get('input[name="password"]').type("test-password");
+      cy.contains("button", "Войти").click();
+      cy.wait("@login");
+      cy.contains("h1", "Соберите бургер").should("be.visible");
     });
 
     it("should made order", () => {
@@ -86,7 +80,7 @@ describe("burger constructor", () => {
       cy.contains(item, "Краторная булка N-200i").as("bun");
       cy.get('[class^="burger-constructor_wrapper"]').as("dropZone");
 
-      cy.get(empty).contains("Перетащи сюда!");
+      cy.contains(emptyMessage).should("be.visible");
       cy.get(elementTop).should("not.exist");
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");

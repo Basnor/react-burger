@@ -1,7 +1,8 @@
 export {};
 
 describe("service is available", function () {
-  it("should be available on localhost:3000", function () {
-    cy.visit("http://localhost:3000");
+  it("renders the burger constructor", function () {
+    cy.visit("/#/");
+    cy.contains("h1", "Соберите бургер").should("be.visible");
   });
 });

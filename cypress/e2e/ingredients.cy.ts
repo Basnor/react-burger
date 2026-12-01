@@ -3,7 +3,10 @@ export {};
 describe("burger ingredients", () => {
   beforeEach(function () {
     cy.viewport(1920, 1024);
-    cy.visit("/");
+    cy.intercept("GET", "**/api/ingredients", {
+      fixture: "ingredients.json",
+    }).as("getIngredients");
+    cy.visit("/#/");
   });
 
   it("should title be available", function () {
@@ -44,13 +47,6 @@ describe("burger ingredients", () => {
 
   describe("load ingredients", () => {
     it("should contain list of ingredients", () => {
-      cy.intercept("GET", "https://norma.nomoreparties.space/api/ingredients", (req) => {
-        req.reply({
-          statusCode: 200,
-          fixture: "ingredients.json",
-        });
-      }).as("getIngredients");
-
       cy.wait("@getIngredients");
 
       const ingredientNames: string[] = [];
