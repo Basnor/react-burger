@@ -65,7 +65,7 @@ describe("burger constructor", () => {
     });
 
     it("should made order", () => {
-      cy.intercept("POST", "https://norma.nomoreparties.space/api/orders", (req) => {
+      cy.intercept("POST", "https://norma.education-services.ru/api/orders", (req) => {
         req.reply({
           statusCode: 200,
           fixture: "create-order.json",

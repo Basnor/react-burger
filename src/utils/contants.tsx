@@ -5,7 +5,7 @@ export const PASSWORD_REGEX = /^.{6,}$/;
 // 7 days
 export const COOKIE_LIFETIME_SEC = 7 * 24 * 60 * 60;
 
-export const BASE_URL = "https://norma.nomoreparties.space/api";
+export const BASE_URL = "https://norma.education-services.ru/api";
 export const ENDPOINTS = {
   INGREDIENTS: "/ingredients",
   ORDERS: "/orders",
@@ -17,7 +17,7 @@ export const ENDPOINTS = {
   FORGOT: "/password-reset",
   RESET: "/password-reset/reset",
 };
-export const ORDERS_URL = "wss://norma.nomoreparties.space/orders";
+export const ORDERS_URL = "wss://norma.education-services.ru/orders";
 export const ALL_ORDERS_URL = ORDERS_URL + "/all";
 
 export const ROUTES = {
