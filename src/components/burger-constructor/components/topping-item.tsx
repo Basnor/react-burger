@@ -28,7 +28,7 @@ function ToppingItem(props: ToppingItemProps) {
   };
 
   return (
-    <div className={styles.topping}>
+    <div className={styles.topping} data-cy="constructor-topping">
       <DragIcon type="primary" />
       <ConstructorElement
         text={ingredient.name}

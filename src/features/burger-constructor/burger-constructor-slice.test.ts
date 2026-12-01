@@ -132,7 +132,7 @@ const movedIngredients: (IIngredient & { uid: string })[] = [
 ];
 
 test("should return the initial state", () => {
-  expect(reducer(undefined, { type: undefined })).toEqual({
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual({
     toppings: []
   });
 });

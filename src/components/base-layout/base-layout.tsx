@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet } from "react-router";
 
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import { clearOrderDetails } from "../../features/create-order/create-order-slice";

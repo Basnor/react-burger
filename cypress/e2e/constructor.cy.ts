@@ -9,7 +9,7 @@ describe("burger constructor", () => {
   });
 
   const emptyMessage = "Перетащи сюда!";
-  const pricingText = '[class^="burger-constructor_pricing"] > .text';
+  const pricingText = '[data-cy="constructor-price"]';
   const elementTop = ".constructor-element_pos_top";
   const elementBottom = ".constructor-element_pos_bottom";
 
@@ -20,9 +20,9 @@ describe("burger constructor", () => {
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");
 
-      cy.contains('[class^="burger-ingredients_item"]', "Краторная булка N-200i").trigger("dragstart");
+      cy.contains('[data-cy="ingredient"]', "Краторная булка N-200i").trigger("dragstart");
       cy.contains(emptyMessage).should("be.visible");
-      cy.get('[class^="burger-constructor_wrapper"]').trigger("drop");
+      cy.get('[data-cy="constructor-drop-zone"]').trigger("drop");
 
       cy.contains(emptyMessage).should("not.exist");
       cy.get(elementTop).contains("Краторная булка N-200i (верх)");
@@ -36,11 +36,11 @@ describe("burger constructor", () => {
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");
 
-      cy.contains('[class^="burger-ingredients_item"]', "Мясо бессмертных моллюсков Protostomia").trigger("dragstart");
-      cy.get('[class^="burger-constructor_wrapper"]').trigger("drop");
+      cy.contains('[data-cy="ingredient"]', "Мясо бессмертных моллюсков Protostomia").trigger("dragstart");
+      cy.get('[data-cy="constructor-drop-zone"]').trigger("drop");
 
       cy.contains(emptyMessage).should("not.exist");
-      cy.get('[class^="burger-constructor_topping"]').contains("Мясо бессмертных моллюсков Protostomia");
+      cy.get('[data-cy="constructor-topping"]').contains("Мясо бессмертных моллюсков Protostomia");
       cy.get(pricingText).should("have.text", "1337");
     });
   });
@@ -72,13 +72,13 @@ describe("burger constructor", () => {
         });
       }).as("createOrder");
 
-      const item = '[class^="burger-ingredients_item"]';
+      const item = '[data-cy="ingredient"]';
 
       cy.contains(item, "Биокотлета из марсианской Магнолии").as("topping1");
       cy.contains(item, "Хрустящие минеральные кольца").as("topping2");
       cy.contains(item, "Соус фирменный Space Sauce").as("topping3");
       cy.contains(item, "Краторная булка N-200i").as("bun");
-      cy.get('[class^="burger-constructor_wrapper"]').as("dropZone");
+      cy.get('[data-cy="constructor-drop-zone"]').as("dropZone");
 
       cy.contains(emptyMessage).should("be.visible");
       cy.get(elementTop).should("not.exist");
@@ -94,15 +94,15 @@ describe("burger constructor", () => {
       cy.get("@bun").trigger("dragstart");
       cy.get("@dropZone").trigger("drop");
 
-      cy.get('[class^="burger-constructor_pricing"] > .button').click();
+      cy.contains("button", "Оформить заказ").click();
       cy.wait("@createOrder");
 
-      cy.get('[class^="create-order_wrapper"]').as("modal");
+      cy.get('[data-cy="modal"]').as("modal");
 
-      cy.get("@modal").find('[class^="create-order_number"]').contains("2876");
-      cy.get("@modal").find(".mt-15").contains("Ваш заказ начали готовить");
+      cy.get("@modal").find("h1").contains("2876");
+      cy.get("@modal").find("h2").contains("Ваш заказ начали готовить");
 
-      cy.get('[class^="modal_closeButton"] > svg').click();
+      cy.get('[aria-label="Закрыть"] > svg').click();
       cy.get("@modal").should("not.exist");
     });
   });

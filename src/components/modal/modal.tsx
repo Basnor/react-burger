@@ -45,8 +45,8 @@ function Modal(props: ModalProps) {
   return createPortal(
     <>
       <ModalOverlay onClose={closeModal} />
-      <div className={styles.modal}>
-        <button className={styles.closeButton} onClick={closeModal}>
+      <div className={styles.modal} data-cy="modal">
+        <button className={styles.closeButton} onClick={closeModal} aria-label="Закрыть">
           <CloseIcon type="primary" />
         </button>
         {children}

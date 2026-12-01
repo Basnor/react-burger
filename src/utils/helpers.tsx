@@ -1,10 +1,9 @@
-import React from "react";
 import { formatDistanceToNow, isToday, isYesterday } from "date-fns";
-import { ru } from 'date-fns/esm/locale';
+import { ru } from "date-fns/locale";
 
 type Valuable<T> = { [K in keyof T as T[K] extends null | undefined ? never : K]: T[K] };
 
-export function getValuable<T extends {}, V = Valuable<T>>(obj: T): V {
+export function getValuable<T extends object, V = Valuable<T>>(obj: T): V {
   return Object.fromEntries(
     Object.entries(obj).filter(
       ([, v]) => !((typeof v === 'string' && !v.length) || v === null ||typeof v === 'undefined'),
@@ -12,7 +11,7 @@ export function getValuable<T extends {}, V = Valuable<T>>(obj: T): V {
   ) as V;
 }
 
-export function isObjectEmpty<T extends {}>(obj: T) {
+export function isObjectEmpty(obj: object) {
   return Object.keys(obj).length === 0;
 }
 

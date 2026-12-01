@@ -6,7 +6,7 @@
 
 You can customize and buid your own burger using a wide range of space ingredients. UI will help you to calculate total cost of the order, underline the status of your order and its details. Moveover, there are personal account available only for authorized users. Finally, you can find various boards with total and personal order feed.
 
-This project is bootstrapped with Create React App and is connected to an API via REST and WebSocket protocols. The authentication is implemented with help of tokens and cookies.
+This project is built with Vite and connects to an API over REST and WebSocket. Authentication uses tokens and cookies.
 
 Key technologies:
 
@@ -17,7 +17,23 @@ Key technologies:
 - WebSocket
 - Token-Based Authentication
 - Cookies
-- Jest & Cypress
+- Vitest & Cypress
+
+## Development
+
+Use Node.js 24.15 or later in the Node 24 release line.
+
+```sh
+npm ci
+npm start
+npm run typecheck
+npm run lint
+npm test
+```
+
+Run `npm run cypress:run` while the development server is running at `http://localhost:3000`. If Cypress reports a missing binary after installation, run `npx cypress install`.
+
+To verify the GitHub Pages build, run `npm run build` and `npm run preview`, then open `http://localhost:4173/react-burger/`. With the preview server running, use `npm run cypress:run -- --config baseUrl=http://localhost:4173/react-burger/` to test the production build. The `npm run deploy` command builds and publishes `dist` to GitHub Pages.
 
 Project base structure:
 ```

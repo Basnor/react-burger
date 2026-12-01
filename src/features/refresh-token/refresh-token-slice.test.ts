@@ -1,9 +1,11 @@
+// @vitest-environment jsdom
+
 import { refreshToken, refreshTokenSlice } from "./refresh-token-slice";
 
 const reducer = refreshTokenSlice.reducer;
 
 test("should return the initial state", () => {
-  expect(reducer(undefined, { type: undefined })).toEqual({
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual({
     request: false,
     error: false,
   });

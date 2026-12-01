@@ -1,13 +1,13 @@
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { ENDPOINTS } from "../../utils/contants";
 import { IIngredient, IResponse } from "../../utils/types";
 
 export const getIngredients = createAsyncThunk<IResponse & { data: IIngredient[] }>(
   "ingredients/getIngredients", 
   async () => {
-    const fetchApi = useFetch<IResponse & { data: IIngredient[] }, unknown>(ENDPOINTS.INGREDIENTS);
+    const fetchApi = createApiClient<IResponse & { data: IIngredient[] }, unknown>(ENDPOINTS.INGREDIENTS);
     const response = await fetchApi.get();
 
     return response;

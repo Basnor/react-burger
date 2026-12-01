@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { ENDPOINTS } from "../../utils/contants";
 import { IResponse } from "../../utils/types";
 
@@ -12,7 +12,7 @@ type ResetPasswordBody = {
 export const resetPassword = createAsyncThunk<IResponse, ResetPasswordBody>(
   "resetPassword/postResetPassword",
   async (user: ResetPasswordBody) => {
-    const fetchApi = useFetch<IResponse, ResetPasswordBody>(ENDPOINTS.RESET);
+    const fetchApi = createApiClient<IResponse, ResetPasswordBody>(ENDPOINTS.RESET);
     const response = await fetchApi.post(user);
 
     return response;

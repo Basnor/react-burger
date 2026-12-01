@@ -8,7 +8,7 @@ import { DragType, IIngredient } from "../../../utils/types";
 import { ToppingItemProps } from "./topping-item";
 
 function draggable(WrappedComponent: React.ElementType<ToppingItemProps>) {
-  function draggable(props: ToppingItemProps) {
+  function DraggableItem(props: ToppingItemProps) {
     const { ingredient, index } = props;
 
     const dispatch = useAppDispatch();
@@ -82,9 +82,7 @@ function draggable(WrappedComponent: React.ElementType<ToppingItemProps>) {
     );
   }
 
-  draggable.displayName = "DraggableItem";
-
-  return draggable;
+  return DraggableItem;
 }
 
 export default draggable;

@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { COOKIE_LIFETIME_SEC, ENDPOINTS } from "../../utils/contants";
 import { setCookie } from "../../utils/cookie";
 import { IResponse, IUser } from "../../utils/types";
@@ -18,7 +18,7 @@ type RegisterBody = IUser & {
 export const register = createAsyncThunk<IRegisterResponse, RegisterBody>(
   "register/registerUser",
   async (user: RegisterBody) => {
-    const fetchApi = useFetch<IRegisterResponse, RegisterBody>(ENDPOINTS.REGISTER);
+    const fetchApi = createApiClient<IRegisterResponse, RegisterBody>(ENDPOINTS.REGISTER);
     const response = await fetchApi.post(user);
 
     return response;

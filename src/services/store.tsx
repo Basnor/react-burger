@@ -1,4 +1,4 @@
-import { PreloadedState, combineReducers, configureStore } from "@reduxjs/toolkit";
+import { combineReducers, configureStore } from "@reduxjs/toolkit";
 
 import {
   connect as LiveFeedWsConnect,
@@ -46,7 +46,9 @@ const wsActions = {
 
 const websocketMiddleware = createSocketMiddleware(wsActions);
 
-export const setupStore = (preloadedState?: PreloadedState<RootState>) => configureStore({
+type PreloadedState = Parameters<typeof rootReducer>[0];
+
+export const setupStore = (preloadedState?: PreloadedState) => configureStore({
   reducer: rootReducer,
   middleware: (getDefaultMiddleware) => {
     return getDefaultMiddleware().concat(websocketMiddleware);

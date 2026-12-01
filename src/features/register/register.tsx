@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import {
   Button,
   EmailInput,
@@ -47,6 +47,8 @@ function Register() {
         extraClass="mt-6"
         name={"name"}
         onChange={handleChange}
+        onPointerEnterCapture={undefined}
+        onPointerLeaveCapture={undefined}
         placeholder={"Имя"}
         type={"text"}
         value={values.name}

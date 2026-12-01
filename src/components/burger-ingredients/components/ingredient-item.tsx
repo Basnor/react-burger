@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import {
   Counter,
   CurrencyIcon,
@@ -36,7 +36,12 @@ function IngredientItem(props: IngredientItemProps) {
 
   return (
     <>
-      <div className={styles.item} onClick={initDetails} role={preview ? 'IngrerdientPreview' : 'Ingrerdient'}>
+      <div
+        className={styles.item}
+        data-cy={preview ? undefined : "ingredient"}
+        onClick={initDetails}
+        role={preview ? 'IngrerdientPreview' : 'Ingrerdient'}
+      >
         {!preview && amount > 0 && <Counter count={amount} size="default" extraClass="m-1" />}
         <img
           src={ingredient.image}

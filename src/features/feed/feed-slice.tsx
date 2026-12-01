@@ -11,15 +11,6 @@ export const wsClose = createAction("FEED_WS_CLOSE");
 export const wsMessage = createAction<IOrderFeed & IResponse, "FEED_WS_MESSAGE">("FEED_WS_MESSAGE");
 export const wsError = createAction<string, "FEED_WS_ERROR">("FEED_WS_ERROR");
 
-export type LiveFeedActions =
-  | ReturnType<typeof connect>
-  | ReturnType<typeof disconnect>
-  | ReturnType<typeof wsConnecting>
-  | ReturnType<typeof wsOpen>
-  | ReturnType<typeof wsClose>
-  | ReturnType<typeof wsMessage>
-  | ReturnType<typeof wsError>;
-
 interface IFeedState {
   status: WebsocketStatus;
   error: string;

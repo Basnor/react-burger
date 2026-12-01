@@ -1,5 +1,5 @@
 import React from "react";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 
 import styles from "./profile-feed.module.css";
 import Modal from "../../components/modal/modal";
