@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Outlet, useLocation, useParams } from "react-router-dom";
+import { Outlet, useLocation, useParams } from "react-router";
 
 import styles from "./profile.module.css";
 import ProfileSidebar from "../components/profile-sidebar/profile-sidebar";

@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { DndProvider } from "react-dnd";
 import { HTML5Backend } from "react-dnd-html5-backend";
-import { Outlet, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Outlet, useLocation, useNavigate, useParams } from "react-router";
 
 import styles from "./home.module.css";
 import BurgerConstructor from "../components/burger-constructor/burger-constructor";

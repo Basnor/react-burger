@@ -1,4 +1,4 @@
-@import-normalize;
+@import "@csstools/normalize.css";
 
 ::-webkit-scrollbar {
   width: 8px;

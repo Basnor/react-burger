@@ -1,13 +1,13 @@
-import {
+import type {
   ActionCreatorWithoutPayload,
   ActionCreatorWithPayload,
   Middleware,
-  MiddlewareAPI,
+  ThunkDispatch,
+  UnknownAction,
 } from "@reduxjs/toolkit";
 
 import { IOrderFeed, IResponse } from "../../utils/types";
-import { AppDispatch, RootState } from "../store";
-import { LiveFeedActions } from "../../features/feed/feed-slice";
+import type { RootState } from "../store";
 import { refreshToken } from "../../features/refresh-token/refresh-token-slice";
 import { getCookie, setCookie } from "../../utils/cookie";
 
@@ -27,15 +27,17 @@ type wsActionTypes = {
   wsMessage: ActionCreatorWithPayload<IOrderFeed & IResponse>;
 };
 
-export const createSocketMiddleware = (wsActions: wsActionTypes): Middleware => {
-  return (store: MiddlewareAPI<AppDispatch, RootState>) => {
+type SocketMiddleware = Middleware<unknown, RootState, ThunkDispatch<RootState, unknown, UnknownAction>>;
+
+export const createSocketMiddleware = (wsActions: wsActionTypes): SocketMiddleware => {
+  return (store) => {
     let socket: WebSocket | null = null;
     let url = "";
     let token = "";
     let isConnected = false;
     let reconnectTimer = 0;
 
-    return (next) => (action: LiveFeedActions) => {
+    return (next) => (action) => {
       const { dispatch } = store;
       const {
         connect,  
@@ -105,7 +107,7 @@ export const createSocketMiddleware = (wsActions: wsActionTypes): Middleware => 
         socket.close();
       }
 
-      next(action);
+      return next(action);
     };
   };
 };

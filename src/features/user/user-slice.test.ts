@@ -13,7 +13,7 @@ test("should return the initial state", () => {
     error: false,
   };
 
-  expect(reducer(undefined, { type: undefined })).toEqual(initialState);
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual(initialState);
 });
 
 describe("get user", () => {

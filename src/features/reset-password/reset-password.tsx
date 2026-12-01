@@ -1,5 +1,5 @@
 import React, { useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router";
 import {
   Button,
   Input,
@@ -21,7 +21,7 @@ function ResetPassword() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
-  const { request, error, success } = useAppSelector((store) => store.resetPassword);
+  const { request, success } = useAppSelector((store) => store.resetPassword);
   const {
     values,
     handleChange,
@@ -62,6 +62,8 @@ function ResetPassword() {
         extraClass="mt-6"
         name="token"
         onChange={handleChange}
+        onPointerEnterCapture={undefined}
+        onPointerLeaveCapture={undefined}
         placeholder="Введите код из письма"
         size="default"
         type="text"

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect } from "react";
-import { RouteProps, useNavigate } from "react-router-dom";
+import { RouteProps, useNavigate } from "react-router";
 
 import { useAppDispatch, useAppLocation, useAppSelector } from "../../hooks";
 import { getUser } from "../../features/user/user-slice";

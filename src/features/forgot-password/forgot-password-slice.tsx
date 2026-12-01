@@ -1,13 +1,13 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { ENDPOINTS } from "../../utils/contants";
 import { IResponse } from "../../utils/types";
 
 export const forgotPassword = createAsyncThunk<IResponse & { message: string }, { email: string }>(
   "forgotPassword/postForgotPassword",
   async (user: { email: string }) => {
-    const fetchApi = useFetch<IResponse & { message: string }, { email: string }>(ENDPOINTS.FORGOT);
+    const fetchApi = createApiClient<IResponse & { message: string }, { email: string }>(ENDPOINTS.FORGOT);
     const response = await fetchApi.post(user);
 
     return response;

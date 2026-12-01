@@ -1,4 +1,4 @@
-import { BASE_URL } from "../utils/contants";
+import { BASE_URL } from "./contants";
 
 const headers = new Headers({
   "Accept": "application/json",
@@ -11,7 +11,7 @@ enum Method {
   PATCH = "PATCH",
 }
 
-function useFetch<T, K>(endpoint: string) {
+function createApiClient<T, K>(endpoint: string) {
   const _fetchData = async (
     url: string,
     method: Method,
@@ -61,4 +61,4 @@ function useFetch<T, K>(endpoint: string) {
   return { get, post, patch };
 }
 
-export default useFetch;
+export default createApiClient;

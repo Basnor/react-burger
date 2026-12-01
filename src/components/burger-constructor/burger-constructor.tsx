@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useDrop } from "react-dnd";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 import { Button } from "@ya.praktikum/react-developer-burger-ui-components";
 import { nanoid } from "@reduxjs/toolkit";
 
@@ -77,6 +77,7 @@ function BurgerConstructor() {
     <>
       <div
         className={`${styles.wrapper} ml-4 mr-4 mt-25`}
+        data-cy="constructor-drop-zone"
         ref={dropRef}
         onDragOver={(e) => e.preventDefault()}
       >

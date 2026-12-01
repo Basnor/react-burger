@@ -59,6 +59,8 @@ export function ProfileDetails() {
         name="name"
         value={values.name}
         onChange={handleChange}
+        onPointerEnterCapture={undefined}
+        onPointerLeaveCapture={undefined}
         extraClass="mb-4"
         placeholder="Имя"
         disabled={request}

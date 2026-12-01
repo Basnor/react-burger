@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { ENDPOINTS } from "../../utils/contants";
 import { getCookie } from "../../utils/cookie";
 import { IResponse, IUser } from "../../utils/types";
@@ -34,7 +34,7 @@ export const getUser = createAsyncThunk<responseType>(
         throw new Error("Access token not found");
       }
 
-      const fetchApi = useFetch<responseType, undefined>(ENDPOINTS.USER);
+      const fetchApi = createApiClient<responseType, undefined>(ENDPOINTS.USER);
       const response = await fetchApi.get(token);
 
       return response;
@@ -63,7 +63,7 @@ export const updateUser = createAsyncThunk<responseType, updateBodyType>(
         throw new Error("Access token not found");
       }
 
-      const fetchApi = useFetch<responseType, updateBodyType>(ENDPOINTS.USER);
+      const fetchApi = createApiClient<responseType, updateBodyType>(ENDPOINTS.USER);
       const response = await fetchApi.patch(user, token);
 
       return response;

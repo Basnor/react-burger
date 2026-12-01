@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { COOKIE_LIFETIME_SEC, ENDPOINTS } from "../../utils/contants";
 import { getCookie, setCookie } from "../../utils/cookie";
 import { IResponse } from "../../utils/types";
@@ -18,7 +18,7 @@ export const refreshToken = createAsyncThunk<ITokenRefreshResponse>(
       throw new Error("Refresh token required.");
     }
 
-    const fetchApi = useFetch<ITokenRefreshResponse, { token: string }>(ENDPOINTS.TOKEN);
+    const fetchApi = createApiClient<ITokenRefreshResponse, { token: string }>(ENDPOINTS.TOKEN);
     const response = await fetchApi.post({ token });
 
     return response;

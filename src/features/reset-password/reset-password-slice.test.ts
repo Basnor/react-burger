@@ -3,7 +3,7 @@ import { resetPassword, resetPasswordSlice } from "./reset-password-slice";
 const reducer = resetPasswordSlice.reducer;
 
 test("should return the initial state", () => {
-  expect(reducer(undefined, { type: undefined })).toEqual({
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual({
     request: false,
     error: false,
     success: false,

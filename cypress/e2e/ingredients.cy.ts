@@ -15,13 +15,13 @@ describe("burger ingredients", () => {
 
   describe("ingredient modal", () => {
     beforeEach(function () {
-      cy.get('[class^="burger-ingredients_item"]').first().click();
+      cy.get('[data-cy="ingredient"]').first().click();
     });
 
     it("should open ingredient details", function () {
       cy.contains("Детали ингредиента");
 
-      const modal = '[class^="modal_modal"]';
+      const modal = '[data-cy="modal"]';
 
       cy.get(modal).contains("Краторная булка N-200i");
       cy.get(modal).contains("Калории");
@@ -35,13 +35,13 @@ describe("burger ingredients", () => {
     });
 
     it("should close ingredient details by button", function () {
-      cy.get('[class^="modal_closeButton"] > svg').click();
-      cy.get('[class^="modal_modal"]').should("not.exist");
+      cy.get('[aria-label="Закрыть"] > svg').click();
+      cy.get('[data-cy="modal"]').should("not.exist");
     });
 
     it("should close ingredient details by esc", () => {
       cy.get("body").type("{esc}");
-      cy.get('[class^="modal_modal"]').should("not.exist");
+      cy.get('[data-cy="modal"]').should("not.exist");
     });
   });
 
@@ -49,14 +49,10 @@ describe("burger ingredients", () => {
     it("should contain list of ingredients", () => {
       cy.wait("@getIngredients");
 
-      const ingredientNames: string[] = [];
-
-      cy.get('[class^="burger-ingredients_item"]').each(($ingredient) => {
-        const name = $ingredient.find(".text_type_main-default").text().trim();
-        ingredientNames.push(name);
-      });
-
-      cy.get('[class^="burger-ingredients_wrapper"]').then(() => {
+      cy.get('[data-cy="ingredient"]').should(($ingredients) => {
+        const ingredientNames = $ingredients
+          .toArray()
+          .map((ingredient) => Cypress.$(ingredient).find(".text_type_main-default").text().trim());
         expect(ingredientNames).to.include.members([
           "Краторная булка N-200i",
           "Биокотлета из марсианской Магнолии",

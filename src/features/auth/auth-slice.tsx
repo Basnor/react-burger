@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { COOKIE_LIFETIME_SEC, ENDPOINTS } from "../../utils/contants";
 import { getCookie, setCookie } from "../../utils/cookie";
 import { IResponse, IUser } from "../../utils/types";
@@ -19,7 +19,7 @@ type LoginBody = {
 export const login = createAsyncThunk<ILoginResponse, LoginBody>(
   "auth/login",
   async (user: LoginBody) => {
-    const fetchApi = useFetch<ILoginResponse, LoginBody>(ENDPOINTS.LOGIN);
+    const fetchApi = createApiClient<ILoginResponse, LoginBody>(ENDPOINTS.LOGIN);
     const response = await fetchApi.post(user);
 
     return response;
@@ -34,7 +34,7 @@ export const logout = createAsyncThunk<IResponse>(
       throw new Error('Refresh token required');
     }
 
-    const fetchApi = useFetch<IResponse, { token: string }>(ENDPOINTS.LOGOUT);
+    const fetchApi = createApiClient<IResponse, { token: string }>(ENDPOINTS.LOGOUT);
     const response = await fetchApi.post({ token });
 
     return response;

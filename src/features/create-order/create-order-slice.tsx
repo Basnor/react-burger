@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 
-import useFetch from "../../hooks/useFetch";
+import createApiClient from "../../utils/create-api-client";
 import { ENDPOINTS } from "../../utils/contants";
 import { getCookie } from "../../utils/cookie";
 import { IOrder, IResponse } from "../../utils/types";
@@ -27,7 +27,7 @@ export const createOrder = createAsyncThunk<IResponse & IOrder, { ingredients: s
         throw new Error('Access token not found');
       }
 
-      const fetchApi = useFetch<IResponse & IOrder, { ingredients: string[]; }>(ENDPOINTS.ORDERS);
+      const fetchApi = createApiClient<IResponse & IOrder, { ingredients: string[]; }>(ENDPOINTS.ORDERS);
       const response = await fetchApi.post(ingredients, token);
 
       return response;

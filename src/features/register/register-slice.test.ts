@@ -1,3 +1,5 @@
+// @vitest-environment jsdom
+
 import { IUser } from "../../utils/types";
 import { register, registerSlice } from "./register-slice";
 
@@ -9,7 +11,7 @@ const user: IUser = {
 };
 
 test("should return the initial state", () => {
-  expect(reducer(undefined, { type: undefined })).toEqual({
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual({
     request: false,
     error: false,
   });

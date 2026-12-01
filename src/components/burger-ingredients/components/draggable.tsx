@@ -6,7 +6,7 @@ import { IngredientItemProps } from "./ingredient-item";
 import { DragType } from "../../../utils/types";
 
 function draggable(WrappedComponent: React.ElementType<IngredientItemProps>) {
-  function draggable(props: IngredientItemProps) {
+  function DraggableItem(props: IngredientItemProps) {
     const { ingredient } = props;
 
     const [{ isDragging }, dragRef, preview] = useDrag(
@@ -38,9 +38,7 @@ function draggable(WrappedComponent: React.ElementType<IngredientItemProps>) {
     );
   }
 
-  draggable.displayName = "DraggableItem";
-
-  return draggable;
+  return DraggableItem;
 }
 
 export default draggable;

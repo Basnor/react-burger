@@ -3,7 +3,7 @@ import { forgotPassword, forgotPasswordSlice } from "./forgot-password-slice";
 const reducer = forgotPasswordSlice.reducer;
 
 test("should return the initial state", () => {
-  expect(reducer(undefined, { type: undefined })).toEqual({
+  expect(reducer(undefined, { type: "unknown-action" })).toEqual({
     request: false,
     error: false,
     success: false,
