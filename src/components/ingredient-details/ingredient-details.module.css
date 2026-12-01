@@ -26,3 +26,46 @@
   align-items: center;
   row-gap: 8px;
 }
+
+.details img {
+  display: block;
+  width: min(480px, 100%);
+  height: auto;
+  object-fit: contain;
+}
+
+@media (width < 1024px) {
+  .title {
+    margin: 12px 56px 16px 12px;
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .details {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0 max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+
+  .name {
+    font-size: 20px;
+  }
+
+  .nutrients {
+    max-width: 420px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 8px;
+    text-align: center;
+  }
+}
+
+@media (width < 1024px) {
+  dialog .title {
+    display: none;
+  }
+
+  dialog .details {
+    padding-top: 48px;
+  }
+}

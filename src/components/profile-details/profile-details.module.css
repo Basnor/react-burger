@@ -1,0 +1,35 @@
+.form {
+  min-width: 0;
+}
+
+.title {
+  display: none;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+@media (width < 1024px) {
+  .form {
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  .title {
+    display: block;
+    margin: 0 0 20px;
+    text-align: center;
+  }
+
+  .actions {
+    justify-content: center;
+  }
+
+  .actions button {
+    min-height: 44px;
+    padding-inline: 20px;
+  }
+}

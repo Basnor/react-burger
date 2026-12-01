@@ -2,22 +2,25 @@ import React, { useEffect, useRef } from "react";
 import { useDrag, useDrop, XYCoord } from "react-dnd";
 import { getEmptyImage } from "react-dnd-html5-backend";
 
-import { useAppDispatch } from "../../../hooks";
+import { useAppDispatch, useAppSelector } from "../../../hooks";
 import { moveBurgerIngredient } from "../../../features/burger-constructor/burger-constructor-slice";
-import { DragType, IIngredient } from "../../../utils/types";
+import { DragType } from "../../../utils/types";
 import { ToppingItemProps } from "./topping-item";
+
+export type ToppingDragItem = ToppingItemProps & { previewWidth?: number };
 
 function draggable(WrappedComponent: React.ElementType<ToppingItemProps>) {
   function DraggableItem(props: ToppingItemProps) {
     const { ingredient, index } = props;
 
     const dispatch = useAppDispatch();
+    const pending = useAppSelector((store) => store.createOrder.request);
     const ref = useRef<HTMLDivElement>(null);
   
-    const [, drop] = useDrop<{ ingredient: IIngredient, index: number }>({
+    const [, drop] = useDrop<ToppingDragItem>({
       accept: DragType.Topping,
       hover(item, monitor) {
-        if (!ref.current) {
+        if (pending || !ref.current) {
           return;
         }
   
@@ -63,7 +66,12 @@ function draggable(WrappedComponent: React.ElementType<ToppingItemProps>) {
   
     const [{ isDragging }, drag, preview] = useDrag({
       type: DragType.Topping,
-      item: () => ({ ingredient, index }),
+      canDrag: !pending,
+      item: (): ToppingDragItem => ({
+        ingredient,
+        index,
+        previewWidth: ref.current?.getBoundingClientRect().width,
+      }),
       collect: (monitor) => ({
         isDragging: monitor.isDragging(),
       }),

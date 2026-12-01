@@ -1,48 +1,120 @@
 .header {
-  width: 100%;
-  min-width: max-content;
   background: var(--background);
-  box-shadow: 0px 24px 32px rgba(0, 0, 0, 0.04),
-    0px 16px 24px rgba(0, 0, 0, 0.04), 
-    0px 4px 8px rgba(0, 0, 0, 0.04),
-    0px 0px 1px rgba(0, 0, 0, 0.04);
 }
 
 .navigation {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
   max-width: 1280px;
-  min-width: 1280px;
-  display: flex;
+  min-height: 88px;
   margin: auto;
+  padding: 0 20px;
 }
 
 .links {
-  display: inline-block;
-  list-style-type: none;
-  text-align: start;
-  padding-left: 0;
-  flex: 1 1 33%;
-  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.link,
-.link a {
-  display: contents;
+.navigation > .links:last-child {
+  justify-content: flex-end;
 }
 
-.link a button {
+.links a,
+.links summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 8px;
   color: var(--text-inactive-color);
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.link a button svg {
-  fill: var(--text-inactive-color);
-  transition: var(--common-transition);
+.links a[aria-current],
+.links a:hover,
+.links summary {
+  color: var(--text-primary-color);
 }
 
-.link a.active button {
-  color: white;
+.links a:not([aria-current], :hover) svg {
+  opacity: 0.65;
 }
 
-.link:hover a button svg,
-.link a.active button svg {
-  fill: white;
+.logo {
+  display: grid;
+  place-items: center;
+}
+
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu {
+  padding: 12px max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+}
+
+.menu h2 {
+  margin: 0 48px 16px 0;
+}
+
+.menu .links {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.menu summary > :last-child {
+  margin-left: auto;
+}
+
+.menu details[open] summary > :last-child {
+  rotate: 180deg;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.accountLinks {
+  padding-left: 32px;
+}
+
+@media (width < 1024px) {
+  .navigation {
+    grid-template-columns: 1fr auto;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+
+  .logo {
+    display: flex;
+    justify-content: center;
+    justify-self: start;
+    width: 44px;
+    min-height: 48px;
+    overflow: hidden;
+  }
+
+  .logo svg {
+    flex: 0 0 232px;
+    width: 232px;
+    height: 40px;
+  }
 }

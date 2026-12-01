@@ -29,9 +29,10 @@ const availableIngredientTabs: IngredientTypeProps[] = [
 
 const DraggableIngredientItem = draggable(IngredientItem);
 
-function BurgerIngredients() {
+function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
+  const Item = mobile ? IngredientItem : DraggableIngredientItem;
   const ingredientsRef = useRef<HTMLDivElement>(null);
-  const { ingredients, error } = useAppSelector((store) => store.ingredients);
+  const { ingredients, error, request } = useAppSelector((store) => store.ingredients);
 
   const filteredIngredients = (type: IngredientType) => {
     if (error) {
@@ -48,8 +49,11 @@ function BurgerIngredients() {
       <BurgerIngredientsTabs
         ingredientTypes={availableIngredientTabs}
         observableRef={ingredientsRef}
+        mobile={mobile}
       />
 
+      {request && !ingredients.length && <p role="status">Загружаем ингредиенты…</p>}
+      {error && <p role="alert">Не удалось загрузить ингредиенты.</p>}
       <div ref={ingredientsRef} className={styles.ingredients}>
         {availableIngredientTabs.map((type) => {
           return (
@@ -59,9 +63,10 @@ function BurgerIngredients() {
               <div className={`${styles.group} mr-4 ml-4 mt-6 mb-10`}>
                 {filteredIngredients(type.value).map((ingredient) => {
                   return (
-                    <DraggableIngredientItem
+                    <Item
                       key={ingredient._id}
                       ingredient={ingredient}
+                      mobile={mobile}
                     />
                   );
                 })}

@@ -1,5 +1,7 @@
 .wrapper {
-  width: 600px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 600px;
   max-height: inherit;
   position: relative;
   user-select: none;
@@ -33,6 +35,7 @@
   max-height: 100%;
   align-items: center;
   justify-content: flex-end;
+  column-gap: 8px;
 }
 
 .empty {
@@ -47,4 +50,25 @@
   background-color: var(--background);
   opacity: 0.9;
   color: var(--text-inactive-color);
+}
+
+
+.layers > :global(.constructor-element) {
+  flex-shrink: 0;
+  min-width: 0;
+  width: calc(100% - 40px);
+}
+
+.topping :global(.constructor-element) {
+  min-width: 0;
+}
+
+.layers > :global(.constructor-element) :global(.constructor-element__text),
+.topping :global(.constructor-element__text) {
+  overflow-wrap: anywhere;
+}
+
+
+.pricing button {
+  flex-shrink: 0;
 }

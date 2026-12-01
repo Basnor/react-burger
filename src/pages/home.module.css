@@ -1,17 +1,59 @@
 .wrapper {
-  min-width: 1280px;
+  box-sizing: border-box;
   display: flex;
-  column-gap: 40px;
-  justify-content: center;
-  height: calc(100vh - 200px);
+  gap: 40px;
+  width: 100%;
+  max-width: 1280px;
+  height: calc(100dvh - 200px);
+  min-height: 400px;
+  margin: 0 auto;
+  padding: 0 20px;
 }
 
 .ingredient {
-  width: 720px;
-  height: calc(100vh - 200px);
+  width: min(720px, 100%);
+  min-height: calc(100dvh - 200px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   margin: auto;
+}
+
+@media (width < 1024px) {
+  .wrapper {
+    display: block;
+    height: auto;
+    padding: 0 max(12px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .ingredient {
+    min-height: 0;
+  }
+
+  .orderBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: var(--background);
+  }
+
+  .orderBar button {
+    flex: 1;
+    min-height: 44px;
+    max-width: 260px;
+    padding-inline: 12px;
+  }
+
+  .price {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
 }

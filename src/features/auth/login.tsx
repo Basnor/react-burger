@@ -22,7 +22,8 @@ function Login() {
   const navigate = useNavigate();
   const location = useAppLocation();
   
-  const { request, user } = useAppSelector((store) => store.auth);
+  const returnTo = location.state?.from;
+  const { request, user, error } = useAppSelector((store) => store.auth);
   const { values, handleChange, handleSubmit, isValid } = useForm<ILoginForm>({
     initialState: {
       email: "",
@@ -39,8 +40,8 @@ function Login() {
       return;
     }
 
-    navigate(location?.state?.from || ROUTES.HOME);
-  }, [user]);
+    navigate(returnTo || ROUTES.HOME, { replace: true });
+  }, [navigate, returnTo, user]);
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
@@ -72,6 +73,7 @@ function Login() {
         Войти
       </Button>
 
+      {error && <p className={styles.error} role="alert">Не удалось войти. Проверьте e-mail и пароль.</p>}
       <span className="text text_type_main-default text_color_inactive mt-20">
         Вы — новый пользователь?&nbsp;
         <Link to={ROUTES.REGISTER} className={styles.link}>

@@ -13,6 +13,45 @@ describe("burger constructor", () => {
   const elementTop = ".constructor-element_pos_top";
   const elementBottom = ".constructor-element_pos_bottom";
 
+  it("keeps the drag preview at the grab point for catalog and constructor items", () => {
+    cy.viewport(1120, 1024);
+    const ingredient = '[data-cy="ingredient"]';
+    const topping = '[data-cy="constructor-topping"]';
+    const dragPreview = '[data-cy="drag-preview"]';
+    const ingredientName = "Соус фирменный Space Sauce";
+
+    for (const selector of [ingredient, topping]) {
+      cy.contains(selector, ingredientName).closest('[draggable="true"]').then(($source) => {
+        const { left, top, width } = $source[0].getBoundingClientRect();
+        const image = $source.find("img")[0].getBoundingClientRect();
+        const grabX = left + 32;
+        const grabY = top + 24;
+        const moveX = selector === ingredient ? 80 : -80;
+        const moveY = -30;
+        const event = { eventConstructor: "DragEvent", force: true };
+
+        cy.wrap($source).trigger("dragstart", { ...event, clientX: grabX, clientY: grabY });
+        cy.get("body").trigger("dragover", { ...event, clientX: grabX + moveX, clientY: grabY + moveY });
+
+        cy.get(dragPreview).should(($preview) => {
+          const bounds = $preview[0].getBoundingClientRect();
+          const previewImage = $preview.find("img")[0].getBoundingClientRect();
+          expect(bounds.left).to.be.closeTo(left + moveX, 1);
+          expect(bounds.top).to.be.closeTo(top + moveY, 1);
+          expect(bounds.width).to.be.closeTo(width, 1);
+          expect(previewImage.left).to.be.closeTo(image.left + moveX, 1);
+        });
+
+        if (selector === ingredient) {
+          cy.get('[data-cy="constructor-drop-zone"]').trigger("drop");
+        } else {
+          cy.wrap($source).trigger("dragend", event);
+        }
+        cy.get(dragPreview).should("not.exist");
+      });
+    }
+  });
+
   describe("drag ingredient into constructor", () => {
     it("should drag bun", () => {
       cy.contains(emptyMessage).should("be.visible");

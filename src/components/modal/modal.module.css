@@ -1,35 +1,59 @@
 .modal {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 720px;
-  transform: translate(-50%, -50%);
-  background-color: var(--background);
+  box-sizing: border-box;
+  width: min(720px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
   border-radius: 40px;
-  box-shadow: 
-    0px 24px 32px rgba(0, 0, 0, 0.04), 
-    0px 16px 24px rgba(0, 0, 0, 0.04), 
-    0px 4px 8px rgba(0, 0, 0, 0.04), 
-    0px 0px 1px rgba(0, 0, 0, 0.04);
+  color: var(--text-primary-color);
+  background: var(--background);
+  overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.content {
+  min-height: 100%;
 }
 
 .closeButton {
-  display: contents;
+  position: absolute;
+  inset: 48px 28px auto auto;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--background);
   cursor: pointer;
 }
-
-.closeButton svg {
-  position: absolute;
-  top: 60px;
-  right: 40px;
+.closeButton:focus-visible {
+  outline-offset: -2px;
 }
 
-.overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, .6);
-  transition: var(--common-transition);
+@media (width < 1024px) {
+  .modal {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .content {
+    box-sizing: border-box;
+    height: 100%;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .closeButton {
+    top: env(safe-area-inset-top);
+    right: max(8px, env(safe-area-inset-right));
+  }
 }

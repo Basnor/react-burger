@@ -1,5 +1,4 @@
-import React, { useState, useEffect } from "react";
-import { Tab } from "@ya.praktikum/react-developer-burger-ui-components";
+import React, { useState, useEffect, useRef } from "react";
 
 import styles from "../burger-ingredients.module.css";
 import { IngredientType } from "../../../utils/types";
@@ -8,45 +7,39 @@ import { IngredientTypeProps } from "../burger-ingredients";
 interface BurgerIngredientsTabsProps {
   ingredientTypes: IngredientTypeProps[];
   observableRef: React.RefObject<HTMLDivElement>;
+  mobile: boolean;
 }
 
 function BurgerIngredientsTabs(props: BurgerIngredientsTabsProps) {
-  const { ingredientTypes, observableRef } = props;
+  const { ingredientTypes, observableRef, mobile } = props;
 
   const [current, setCurrent] = useState<string>(IngredientType.Bun);
 
+  const tabsRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!observableRef.current) {
-      return;
+    const ingredients = observableRef.current;
+    if (!ingredients) return;
+
+    const scrollContainer = mobile ? window : ingredients;
+    const stickyBoundary = mobile ? tabsRef.current : ingredients;
+    const sections = Array.from(ingredients.querySelectorAll("section[id]")).reverse();
+
+    function updateCurrent() {
+      const bounds = stickyBoundary?.getBoundingClientRect();
+      const top = (mobile ? bounds?.bottom : bounds?.top) ?? 0;
+      const active = sections.find((section) => section.getBoundingClientRect().top <= top + 12);
+      setCurrent(active?.id ?? IngredientType.Bun);
     }
 
-    const tabs: Array<HTMLElement> = Array.from(
-      observableRef.current?.querySelectorAll("section[id]")
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (let i = 0, len = entries.length; i < len; i++) {
-          if (entries[i].isIntersecting) {
-            setCurrent(entries[i].target.id as IngredientType);
-          }
-        }
-      },
-      { 
-        root: observableRef.current, 
-        rootMargin: "0px 0px -75% 0px" 
-      }
-    );
-
-    for (let i = 0, len = tabs.length; i < len; i++) {
-      observer.observe(tabs[i]);
-    }
-
+    updateCurrent();
+    scrollContainer.addEventListener("scroll", updateCurrent, { passive: true });
+    window.addEventListener("resize", updateCurrent);
     return () => {
-      for (let i = 0, len = tabs.length; i < len; i++) {
-        observer.unobserve(tabs[i]);
-      }
+      scrollContainer.removeEventListener("scroll", updateCurrent);
+      window.removeEventListener("resize", updateCurrent);
     };
-  }, []);
+  }, [mobile, observableRef]);
 
   const handleClick = (tab: string) => {
     if (!observableRef.current) {
@@ -61,17 +54,19 @@ function BurgerIngredientsTabs(props: BurgerIngredientsTabsProps) {
   };
 
   return (
-    <div className={`${styles.tabs} mb-10`}>
+    <div ref={tabsRef} className={`${styles.tabs} mb-10`}>
       {ingredientTypes.map((tab) => {
         return (
-          <Tab
+          <button
             key={tab.value}
-            value={tab.value}
-            active={current === tab.value}
+            type="button"
+            className={styles.tab}
+            aria-controls={tab.value}
+            aria-current={current === tab.value ? "true" : undefined}
             onClick={() => handleClick(tab.value)}
           >
             {tab.name}
-          </Tab>
+          </button>
         );
       })}
     </div>

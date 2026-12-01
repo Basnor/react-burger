@@ -16,3 +16,15 @@
   margin: 0;
   overflow-y: auto;
 }
+
+@media (width < 1024px) {
+  .wrapper,
+  .orders {
+    max-width: none;
+    overflow: visible;
+  }
+
+  .orders {
+    padding: 0;
+  }
+}
