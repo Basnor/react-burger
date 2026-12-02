@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, type CSSProperties } from "react";
 import { useDrop } from "react-dnd";
 import { Button } from "@ya.praktikum/react-developer-burger-ui-components";
 import { nanoid } from "@reduxjs/toolkit";
@@ -17,6 +17,7 @@ import useCheckout from "./use-checkout";
 
 function BurgerConstructor() {
   const dispatch = useAppDispatch();
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
   const { checkout, disabled, pending } = useCheckout();
   const hasIngredients = useAppSelector(({ burgerConstructor }) =>
     !!burgerConstructor.bun || burgerConstructor.toppings.length > 0
@@ -42,6 +43,7 @@ function BurgerConstructor() {
   return (
     <div
       className={styles.wrapper}
+      style={{ "--toppings-native-gutter": `${scrollbarWidth}px` } as CSSProperties}
       data-cy="constructor-drop-zone"
       data-empty={hasIngredients ? undefined : "true"}
       data-drag-over={dropActive ? "true" : undefined}
@@ -52,7 +54,7 @@ function BurgerConstructor() {
         <>
           <div className={styles.layers}>
             <BurgerConstructorBuns>
-              <BurgerConstructorToppings />
+              <BurgerConstructorToppings onScrollbarWidthChange={setScrollbarWidth} />
             </BurgerConstructorBuns>
           </div>
           <div className={styles.pricing}>

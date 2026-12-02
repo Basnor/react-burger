@@ -1,4 +1,9 @@
 .wrapper {
+  --constructor-surface: #17171c;
+  --toppings-scrollbar-size: 8px;
+  --toppings-scrollbar-offset: 6px;
+  --toppings-scrollbar-track: var(--background-element);
+  --toppings-gutter: max(var(--toppings-scrollbar-size), var(--toppings-native-gutter));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -8,7 +13,7 @@
   padding: 12px;
   border: 1px solid #292930;
   border-radius: 16px;
-  background: #17171c;
+  background: var(--constructor-surface);
   font-family: var(--constructor-font);
 }
 
@@ -20,9 +25,10 @@
 }
 
 .wrapper[data-drag-over] {
+  --constructor-surface: #211e31;
   border-style: solid;
   border-color: #8585ff;
-  background: #211e31;
+  background: var(--constructor-surface);
 }
 
 .empty {
@@ -51,36 +57,104 @@
 }
 
 .layers,
+.toppingsPanel,
 .toppings {
   display: flex;
   flex-direction: column;
-  gap: 8px;
   min-height: 0;
 }
 
+.layers {
+  gap: 12px;
+  padding-inline-start: var(--toppings-gutter);
+}
+
+.toppingsPanel {
+  --toppings-content-inset: calc(var(--toppings-gutter) + var(--toppings-scrollbar-offset));
+  position: relative;
+  margin-inline-end: calc(-1 * var(--toppings-scrollbar-offset));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.toppingsPanel[data-scrollable]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--toppings-scrollbar-size);
+  border-radius: 4px;
+  background: var(--toppings-scrollbar-track);
+  pointer-events: none;
+}
+
+.toppingsViewport {
+  min-height: 0;
+  padding-inline-end: calc(var(--toppings-content-inset) - var(--toppings-native-gutter));
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-inactive-color) var(--toppings-scrollbar-track);
+}
+
+.toppingsViewport:focus-visible {
+  outline: 2px solid var(--constructor-focus);
+  outline-offset: -2px;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .toppingsViewport {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .toppingsViewport::-webkit-scrollbar {
+    width: var(--toppings-scrollbar-size);
+  }
+
+  .toppingsViewport::-webkit-scrollbar-track {
+    border-radius: 4px;
+    background: var(--toppings-scrollbar-track);
+  }
+
+  .toppingsViewport::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 4px;
+    background: var(--text-inactive-color);
+  }
+}
+
+.fixedRow {
+  flex: none;
+  padding-inline-end: var(--toppings-gutter);
+}
+
 .toppings {
-  list-style: none;
+  gap: 8px;
   margin: 0;
   padding: 0;
-  overflow-y: auto;
+  list-style: none;
 }
 
-.toppings,
-.fixedRow {
-  scrollbar-gutter: stable;
+.toppingsFade {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0 var(--toppings-content-inset);
+  height: 22px;
+  background: linear-gradient(var(--fade-direction), var(--constructor-surface), transparent);
+  pointer-events: none;
 }
 
-.fixedRow {
-  overflow: hidden;
+.toppingsFadeTop {
+  --fade-direction: to bottom;
+  top: 0;
 }
 
-.toppings:empty {
-  display: none;
-}
-
-.fixedRow,
-.toppings > li {
-  flex: none;
+.toppingsFadeBottom {
+  --fade-direction: to top;
+  bottom: 0;
 }
 
 .row {
@@ -185,6 +259,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
+  margin-inline: var(--toppings-gutter);
   padding: 12px 0 0;
   border-top: 1px solid #35353f;
 }

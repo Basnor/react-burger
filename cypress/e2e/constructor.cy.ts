@@ -52,37 +52,129 @@ describe("burger constructor", () => {
     }
   });
 
-  it("keeps checkout visible with a filled constructor in a short desktop window", () => {
+  it("scrolls only the toppings between the buns and keeps checkout visible", () => {
     cy.viewport(1024, 600);
     const ingredient = '[data-cy="ingredient"]';
     const dropZone = '[data-cy="constructor-drop-zone"]';
+    const viewport = '[role="region"][aria-label="Выбранные начинки"]';
+    const topFade = '[data-cy="toppings-fade-top"]';
+    const bottomFade = '[data-cy="toppings-fade-bottom"]';
+
+    function getHorizontalGeometry(panel: HTMLElement) {
+      const selectors = [
+        viewport, elementTop, elementBottom, '[data-cy="constructor-topping"]',
+        'button[aria-label^="Удалить"]', pricingText,
+      ];
+      const checkout = Cypress.$(panel).find('button:contains("Оформить заказ")')[0];
+      return [panel, ...selectors.map((selector) => panel.querySelector(selector)!), checkout].map((element) => {
+        const { left, width } = element.getBoundingClientRect();
+        return { left, width };
+      });
+    }
+
+    let beforeOverflow: ReturnType<typeof getHorizontalGeometry>;
 
     cy.contains(ingredient, "Краторная булка N-200i").trigger("dragstart");
     cy.get(dropZone).trigger("drop");
+    cy.contains(ingredient, "Соус фирменный Space Sauce").trigger("dragstart");
+    cy.get(dropZone).trigger("drop");
 
-    for (let count = 0; count < 5; count += 1) {
+    cy.get(viewport).should(($viewport) => {
+      expect($viewport[0].scrollHeight).to.equal($viewport[0].clientHeight);
+    });
+    cy.get(topFade).should("not.exist");
+    cy.get(bottomFade).should("not.exist");
+    cy.get(dropZone).then(($zone) => {
+      beforeOverflow = getHorizontalGeometry($zone[0]);
+    });
+
+    for (let count = 1; count < 5; count += 1) {
       cy.contains(ingredient, "Соус фирменный Space Sauce").trigger("dragstart");
       cy.get(dropZone).trigger("drop");
     }
 
-    cy.get('[data-cy="constructor-topping"]').should("have.length", 5).first().closest("ul").should(($list) => {
-      const list = $list[0];
-      expect(list.clientHeight).to.be.greaterThan(0);
-      expect(list.scrollHeight).to.be.greaterThan(list.clientHeight);
+    cy.get('[data-cy="constructor-topping"]').should("have.length", 5);
+    cy.get(viewport).should(($viewport) => {
+      const scrollport = $viewport[0];
+      expect(scrollport.clientHeight).to.be.greaterThan(0);
+      expect(scrollport.scrollHeight).to.be.greaterThan(scrollport.clientHeight);
+      expect($viewport).to.have.css("scrollbar-gutter", "stable");
+      const win = scrollport.ownerDocument.defaultView!;
+      const track = win.getComputedStyle(scrollport.parentElement!, "::before");
+      expect(track.width).to.equal("8px");
+    });
+    cy.get(topFade).should("not.exist");
+    cy.get(bottomFade).should("be.visible")
+      .and("have.css", "height", "22px")
+      .and("have.css", "pointer-events", "none");
+
+    cy.get(dropZone).should(($zone) => {
+      expect(getHorizontalGeometry($zone[0])).to.deep.equal(beforeOverflow);
     });
 
-    cy.get('[data-cy="constructor-drop-zone"]').should(($zone) => {
+    cy.get(dropZone).then(($zone) => {
       const topLock = $zone.find(`${elementTop} [aria-label="Закреплено"]`)[0].getBoundingClientRect();
       const bottomLock = $zone.find(`${elementBottom} [aria-label="Закреплено"]`)[0].getBoundingClientRect();
       const remove = $zone.find('button[aria-label^="Удалить"]')[0].getBoundingClientRect();
+      const topBun = $zone.find(elementTop)[0];
+      const bottomBun = $zone.find(elementBottom)[0];
+      const checkout = $zone.find('button:contains("Оформить заказ")')[0];
+      const total = $zone.find(pricingText)[0];
+      const topBunRect = topBun.getBoundingClientRect();
+      const bottomBunRect = bottomBun.getBoundingClientRect();
+      const checkoutRect = checkout.getBoundingClientRect();
+      const totalRect = total.getBoundingClientRect();
+
       expect(remove.right).to.be.closeTo(topLock.right, 1);
       expect(remove.right).to.be.closeTo(bottomLock.right, 1);
+      expect(checkoutRect.bottom).to.be.at.most(584);
+
+      const zone = $zone[0];
+      const styles = zone.ownerDocument.defaultView!.getComputedStyle(zone);
+      const zoneRect = zone.getBoundingClientRect();
+      const contentRight = zoneRect.right - parseFloat(styles.paddingRight) - parseFloat(styles.borderRightWidth);
+      const scrollRect = $zone.find(viewport)[0].getBoundingClientRect();
+      const toppingRect = $zone.find('[data-cy="constructor-topping"]')[0].getBoundingClientRect();
+      const leftInset = toppingRect.left - zoneRect.left;
+      const rightInset = zoneRect.right - toppingRect.right;
+      expect(leftInset).to.be.closeTo(rightInset, 1);
+      expect(topBunRect.left).to.be.closeTo(toppingRect.left, 1);
+      expect(bottomBunRect.left).to.be.closeTo(toppingRect.left, 1);
+      expect(scrollRect.right - contentRight).to.be.closeTo(6, 1);
+      expect(scrollRect.right - 8 - toppingRect.right).to.be.closeTo(6, 1);
+      const divider = checkout.parentElement!.getBoundingClientRect();
+      expect(divider.left).to.be.closeTo(toppingRect.left, 1);
+      expect(divider.right).to.be.closeTo(toppingRect.right, 1);
+      expect(totalRect.left).to.be.closeTo(toppingRect.left, 1);
+      expect(checkoutRect.right).to.be.closeTo(toppingRect.right, 1);
+      expect(scrollRect.top - topBunRect.bottom).to.be.closeTo(12, 1);
+      expect(bottomBunRect.top - scrollRect.bottom).to.be.closeTo(12, 1);
+
+      cy.get(viewport).scrollTo(0, 40);
+      cy.get(topFade).should("be.visible").and("have.css", "pointer-events", "none");
+      cy.get(bottomFade).should("be.visible");
+
+      cy.get(viewport).scrollTo("bottom");
+      cy.get(topFade).should("be.visible");
+      cy.get(bottomFade).should("not.exist");
+      cy.get(dropZone).should(() => {
+        expect(topBun.getBoundingClientRect().top).to.equal(topBunRect.top);
+        expect(bottomBun.getBoundingClientRect().top).to.equal(bottomBunRect.top);
+        expect(checkout.getBoundingClientRect().top).to.equal(checkoutRect.top);
+        expect(total.getBoundingClientRect().top).to.equal(totalRect.top);
+      });
     });
 
-    cy.contains("button", "Оформить заказ").should(($button) => {
-      expect($button[0].getBoundingClientRect().bottom).to.be.at.most(584);
-    });
     cy.document().its("documentElement.scrollHeight").should("eq", 600);
+    cy.viewport(1024, 1024);
+    cy.get(viewport).should(($viewport) => {
+      expect($viewport[0].scrollHeight).to.equal($viewport[0].clientHeight);
+    });
+    cy.get(topFade).should("not.exist");
+    cy.get(bottomFade).should("not.exist");
+    cy.get(dropZone).should(($zone) => {
+      expect(getHorizontalGeometry($zone[0])).to.deep.equal(beforeOverflow);
+    });
   });
 
   describe("drag ingredient into constructor", () => {
