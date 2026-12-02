@@ -96,6 +96,49 @@
   padding-left: 32px;
 }
 
+@media (width >= 1024px) {
+  .navigation {
+    max-width: var(--desktop-content-width);
+    min-height: 64px;
+    padding-inline: var(--desktop-content-gutter);
+    font-family: var(--constructor-font);
+  }
+
+  .navigation .links a {
+    min-height: 44px;
+    color: var(--constructor-muted);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .navigation .links a:hover {
+    color: var(--text-primary-color);
+    background: #23232c;
+  }
+
+  .navigation .links a[aria-current="page"] {
+    color: var(--text-primary-color);
+    background: #2a273b;
+  }
+
+  .navigation .links a svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .navigation a:focus-visible {
+    outline-color: var(--constructor-focus);
+  }
+
+  .logo svg {
+    width: 232px;
+    height: 40px;
+  }
+}
+
 @media (width < 1024px) {
   .navigation {
     grid-template-columns: 1fr auto;

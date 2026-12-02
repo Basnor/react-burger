@@ -29,7 +29,7 @@ function CustomDragLayer() {
       }}
     >
       {"index" in item ? (
-        <ToppingItem ingredient={item.ingredient} index={item.index} />
+        <ToppingItem ingredient={item.ingredient} index={item.index} preview />
       ) : (
         <IngredientItem ingredient={item.ingredient} preview />
       )}

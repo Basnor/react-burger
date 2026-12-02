@@ -99,11 +99,19 @@ function Home() {
           )}
         </>
       ) : (
-        <DndProvider backend={HTML5Backend}>
-          <BurgerIngredients />
-          <BurgerConstructor />
-          <CustomDragLayer />
-        </DndProvider>
+        <>
+          <div className={styles.intro}>
+            <h1>Соберите бургер</h1>
+            <p>Выберите ингредиенты слева и перетащите их вправо</p>
+          </div>
+          <div className={styles.columns}>
+            <DndProvider backend={HTML5Backend}>
+              <BurgerIngredients />
+              <BurgerConstructor />
+              <CustomDragLayer />
+            </DndProvider>
+          </div>
+        </>
       )}
       {ingredientId && ingredientDetails && (
         <Modal

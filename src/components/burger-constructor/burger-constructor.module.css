@@ -1,74 +1,217 @@
 .wrapper {
-  flex: 1 1 0;
-  min-width: 0;
-  max-width: 600px;
-  max-height: inherit;
-  position: relative;
-  user-select: none;
-}
-
-.layers {
-  max-height: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid #292930;
+  border-radius: 16px;
+  background: #17171c;
+  font-family: var(--constructor-font);
 }
 
+.wrapper[data-empty] {
+  padding: 24px;
+  border-style: dashed;
+  border-color: #474754;
+  background: var(--background);
+}
+
+.wrapper[data-drag-over] {
+  border-style: solid;
+  border-color: #8585ff;
+  background: #211e31;
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.empty p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--constructor-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.layers,
 .toppings {
   display: flex;
   flex-direction: column;
-  row-gap: 16px;
-  list-style-type: none;
+  gap: 8px;
+  min-height: 0;
+}
+
+.toppings {
+  list-style: none;
   margin: 0;
   padding: 0;
   overflow-y: auto;
 }
 
-.topping {
+.toppings,
+.fixedRow {
+  scrollbar-gutter: stable;
+}
+
+.fixedRow {
+  overflow: hidden;
+}
+
+.toppings:empty {
+  display: none;
+}
+
+.fixedRow,
+.toppings > li {
+  flex: none;
+}
+
+.row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 24px 56px minmax(0, 1fr) 88px 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--background);
+  font-family: var(--constructor-font);
+}
+
+.row:has(.remove):hover {
+  background: #23232b;
+}
+
+.handle,
+.lock,
+.remove {
+  display: grid;
+  place-items: center;
+}
+
+.row:has(.remove) .handle {
+  cursor: grab;
+}
+
+.handle svg,
+.lock svg,
+.remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.thumbnail {
+  width: 56px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.name {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.position {
+  display: block;
+  color: var(--constructor-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.rowPrice,
+.totalPrice {
   display: flex;
   align-items: center;
-  column-gap: 8px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rowPrice {
+  justify-content: flex-end;
+}
+
+.rowPrice svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.rowPrice :global(.text_type_digits-default) {
+  font-size: 24px;
+  line-height: 24px;
+}
+
+.remove {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: #34333d;
+}
+
+.remove:focus-visible,
+.pricing .checkoutButton:focus-visible {
+  outline-color: var(--constructor-focus);
 }
 
 .pricing {
   display: flex;
-  max-height: 100%;
+  flex: none;
   align-items: center;
-  justify-content: flex-end;
-  column-gap: 8px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0 0;
+  border-top: 1px solid #35353f;
 }
 
-.empty {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--background);
-  opacity: 0.9;
-  color: var(--text-inactive-color);
+.total {
+  display: grid;
+  gap: 2px;
+  color: var(--constructor-muted);
+  font-size: 13px;
+  line-height: 18px;
 }
 
-
-.layers > :global(.constructor-element) {
-  flex-shrink: 0;
-  min-width: 0;
-  width: calc(100% - 40px);
+.totalPrice {
+  color: var(--text-primary-color);
 }
 
-.topping :global(.constructor-element) {
-  min-width: 0;
+.totalPrice :global(.text_type_digits-medium) {
+  font-size: 32px;
+  line-height: 32px;
 }
 
-.layers > :global(.constructor-element) :global(.constructor-element__text),
-.topping :global(.constructor-element__text) {
-  overflow-wrap: anywhere;
-}
-
-
-.pricing button {
-  flex-shrink: 0;
+.pricing .checkoutButton {
+  box-sizing: border-box;
+  flex: none;
+  width: 184px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: 600 15px/20px var(--constructor-font);
 }

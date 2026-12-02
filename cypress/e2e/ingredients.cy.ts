@@ -13,6 +13,84 @@ describe("burger ingredients", () => {
     cy.contains("Соберите бургер");
   });
 
+  describe("desktop catalog navigation", () => {
+    const catalog = '[role="region"][aria-label="Каталог ингредиентов"]';
+    const tabs = '[role="group"][aria-label="Категории ингредиентов"]';
+    const fade = '[data-cy="catalog-scroll-fade"]';
+
+    it("scrolls the catalog from its tabs and updates the active category during scrolling", () => {
+      cy.wait("@getIngredients");
+      cy.get(catalog).should("have.attr", "tabindex", "0");
+      cy.get(fade).should("be.visible").and("have.css", "pointer-events", "none");
+
+      cy.contains(`${tabs} button`, "Соусы").click();
+      cy.get(catalog).its("0.scrollTop").should("be.gt", 0);
+      cy.window().its("scrollY").should("eq", 0);
+      cy.contains(`${tabs} button`, "Соусы").should("have.attr", "aria-current", "true");
+
+      cy.get(catalog).scrollTo("top");
+      cy.contains(`${tabs} button`, "Булки").should("have.attr", "aria-current", "true");
+      cy.get(fade).should("be.visible");
+
+      cy.get(catalog).focus();
+      cy.press(Cypress.Keyboard.Keys.PAGEDOWN);
+      cy.get(catalog).its("0.scrollTop").should("be.gt", 0);
+      cy.window().its("scrollY").should("eq", 0);
+
+      cy.viewport(1920, 1800);
+      cy.get(catalog).scrollTo("bottom");
+      cy.contains(`${tabs} button`, "Начинки").should("have.attr", "aria-current", "true");
+      cy.get(fade).should("not.exist");
+
+      cy.viewport(1920, 3000);
+      cy.get(catalog).should(($catalog) => {
+        expect($catalog[0].scrollHeight).to.equal($catalog[0].clientHeight);
+      });
+      cy.get(fade).should("not.exist");
+      cy.viewport(1920, 1024);
+      cy.get(fade).should("be.visible");
+    });
+
+    it("fits the desktop catalog, headings and scroll track across widths", () => {
+      cy.wait("@getIngredients");
+      for (const [width, height] of [[1024, 740], [1280, 880], [1920, 1024]]) {
+        cy.viewport(width, height);
+        cy.get("main h1").should("have.length", 1).and("have.text", "Соберите бургер");
+        cy.contains("Выберите ингредиенты слева и перетащите их вправо").should("be.visible");
+        cy.get("header").should("have.css", "height", "64px");
+        cy.get(`${tabs} button`).should(($buttons) => {
+          expect($buttons).to.have.length(3);
+          const bounds = $buttons.toArray().map((button) => button.getBoundingClientRect());
+          bounds.forEach((button) => {
+            expect(button.width).to.be.closeTo(bounds[0].width, 1);
+            expect(button.top).to.equal(bounds[0].top);
+          });
+          expect($buttons.first()).to.have.css("font-size", "15px");
+          expect($buttons.first()).to.have.css("text-transform", "none");
+        });
+        cy.get(catalog).should(($catalog) => {
+          const scrollport = $catalog[0];
+          const win = scrollport.ownerDocument.defaultView!;
+          const track = win.getComputedStyle(scrollport.parentElement!, "::before");
+          expect($catalog).to.have.css("scrollbar-gutter", "stable");
+          expect($catalog).to.have.css("border-right-width", "0px");
+          expect(track.width).to.equal("8px");
+          expect(track.backgroundColor).not.to.equal("rgba(0, 0, 0, 0)");
+          expect(scrollport.getBoundingClientRect().bottom).to.be.closeTo(height - 16, 1);
+          expect(win.document.documentElement.scrollHeight).to.equal(height);
+        });
+        cy.get(`${catalog} section > h2`).should(($headings) => {
+          expect($headings).to.have.length(3);
+          $headings.each((_, heading) => {
+            expect(Cypress.$(heading)).to.have.css("font-size", "18px")
+              .and.to.have.css("text-align", "left")
+              .and.to.have.css("text-transform", "none");
+          });
+        });
+      }
+    });
+  });
+
   describe("ingredient modal", () => {
     beforeEach(function () {
       cy.get('[data-cy="ingredient"]').first().click();

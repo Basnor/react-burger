@@ -1,5 +1,13 @@
 @import "@csstools/normalize.css";
 
+:root {
+  --desktop-content-width: 1280px;
+  --desktop-content-gutter: 24px;
+  --constructor-font: "Golos Text Variable", system-ui, sans-serif;
+  --constructor-muted: #b5b5c3;
+  --constructor-focus: #b5a7ff;
+}
+
 body {
   font-family: "Jet Brains Mono", monospace;
 }

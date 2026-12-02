@@ -35,7 +35,7 @@ function IngredientItem({ ingredient, preview, mobile }: IngredientItemProps) {
         <span className="text text_type_digits-default">{ingredient.price}</span>
         <CurrencyIcon type="primary" />
       </span>
-      <span className="text text_type_main-default">{ingredient.name}</span>
+      <span className={`${styles.itemName} text text_type_main-default`}>{ingredient.name}</span>
     </>
   );
 
@@ -45,7 +45,7 @@ function IngredientItem({ ingredient, preview, mobile }: IngredientItemProps) {
     <div className={styles.card}>
       {amount > 0 && (
         <div className={styles.badge} aria-hidden="true">
-          <Counter count={amount} size={mobile ? "small" : "default"} extraClass="m-1" />
+          <Counter count={amount} size="small" extraClass="m-1" />
         </div>
       )}
       <button

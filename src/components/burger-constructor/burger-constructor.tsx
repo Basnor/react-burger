@@ -22,11 +22,11 @@ function BurgerConstructor() {
     !!burgerConstructor.bun || burgerConstructor.toppings.length > 0
   );
 
-  const [{ isDragging }, dropRef] = useDrop({
+  const [{ dropActive }, dropRef] = useDrop({
     accept: DragType.Ingredient,
     canDrop: () => !pending,
     collect: (monitor) => ({
-      isDragging: monitor.canDrop(),
+      dropActive: monitor.isOver() && monitor.canDrop(),
     }),
     drop: ({ ingredient }: IngredientDragItem) =>
       dispatch(
@@ -40,36 +40,42 @@ function BurgerConstructor() {
   });
 
   return (
-    <>
-      <div
-        className={`${styles.wrapper} mt-25`}
-        data-cy="constructor-drop-zone"
-        ref={dropRef}
-        onDragOver={(e) => e.preventDefault()}
-      >
-        <div className={styles.layers}>
-          <BurgerConstructorBuns>
-            <BurgerConstructorToppings />
-          </BurgerConstructorBuns>
-          {hasIngredients && (
-            <div className={`${styles.pricing} mt-10 mr-8`}>
-              <BurgerConstructorPrice />
-              <Button
-                htmlType="button"
-                type="primary"
-                size="large"
-                extraClass="ml-10"
-                onClick={() => void checkout(ROUTES.HOME)}
-                disabled={disabled}
-              >
-                Оформить заказ
-              </Button>
+    <div
+      className={styles.wrapper}
+      data-cy="constructor-drop-zone"
+      data-empty={hasIngredients ? undefined : "true"}
+      data-drag-over={dropActive ? "true" : undefined}
+      ref={dropRef}
+      onDragOver={(event) => event.preventDefault()}
+    >
+      {hasIngredients ? (
+        <>
+          <div className={styles.layers}>
+            <BurgerConstructorBuns>
+              <BurgerConstructorToppings />
+            </BurgerConstructorBuns>
+          </div>
+          <div className={styles.pricing}>
+            <div className={styles.total}>
+              <span>Итого</span>
+              <span className={styles.totalPrice}><BurgerConstructorPrice /></span>
             </div>
-          )}
-        </div>
-        <BurgerConstructorEmptyState isDragging={isDragging} />
-      </div>
-    </>
+            <Button
+              htmlType="button"
+              type="primary"
+              size="medium"
+              extraClass={styles.checkoutButton}
+              onClick={() => void checkout(ROUTES.HOME)}
+              disabled={disabled}
+            >
+              Оформить заказ
+            </Button>
+          </div>
+        </>
+      ) : (
+        <BurgerConstructorEmptyState />
+      )}
+    </div>
   );
 }
 

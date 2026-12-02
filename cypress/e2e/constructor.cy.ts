@@ -8,10 +8,10 @@ describe("burger constructor", () => {
     cy.contains("h1", "Соберите бургер").should("be.visible");
   });
 
-  const emptyMessage = "Перетащи сюда!";
+  const emptyMessage = "Начните с булки";
   const pricingText = '[data-cy="constructor-price"]';
-  const elementTop = ".constructor-element_pos_top";
-  const elementBottom = ".constructor-element_pos_bottom";
+  const elementTop = "[data-position=top]";
+  const elementBottom = "[data-position=bottom]";
 
   it("keeps the drag preview at the grab point for catalog and constructor items", () => {
     cy.viewport(1120, 1024);
@@ -52,21 +52,83 @@ describe("burger constructor", () => {
     }
   });
 
+  it("keeps checkout visible with a filled constructor in a short desktop window", () => {
+    cy.viewport(1024, 600);
+    const ingredient = '[data-cy="ingredient"]';
+    const dropZone = '[data-cy="constructor-drop-zone"]';
+
+    cy.contains(ingredient, "Краторная булка N-200i").trigger("dragstart");
+    cy.get(dropZone).trigger("drop");
+
+    for (let count = 0; count < 5; count += 1) {
+      cy.contains(ingredient, "Соус фирменный Space Sauce").trigger("dragstart");
+      cy.get(dropZone).trigger("drop");
+    }
+
+    cy.get('[data-cy="constructor-topping"]').should("have.length", 5).first().closest("ul").should(($list) => {
+      const list = $list[0];
+      expect(list.clientHeight).to.be.greaterThan(0);
+      expect(list.scrollHeight).to.be.greaterThan(list.clientHeight);
+    });
+
+    cy.get('[data-cy="constructor-drop-zone"]').should(($zone) => {
+      const topLock = $zone.find(`${elementTop} [aria-label="Закреплено"]`)[0].getBoundingClientRect();
+      const bottomLock = $zone.find(`${elementBottom} [aria-label="Закреплено"]`)[0].getBoundingClientRect();
+      const remove = $zone.find('button[aria-label^="Удалить"]')[0].getBoundingClientRect();
+      expect(remove.right).to.be.closeTo(topLock.right, 1);
+      expect(remove.right).to.be.closeTo(bottomLock.right, 1);
+    });
+
+    cy.contains("button", "Оформить заказ").should(($button) => {
+      expect($button[0].getBoundingClientRect().bottom).to.be.at.most(584);
+    });
+    cy.document().its("documentElement.scrollHeight").should("eq", 600);
+  });
+
   describe("drag ingredient into constructor", () => {
-    it("should drag bun", () => {
-      cy.contains(emptyMessage).should("be.visible");
+    it("drops the bun without shifting the constructor panel", () => {
+      const zone = '[data-cy="constructor-drop-zone"]';
+      const bun = "Краторная булка N-200i";
+      const event = { eventConstructor: "DragEvent", force: true };
+
+      cy.get(zone).should("have.attr", "data-empty", "true");
+      cy.get(zone).should("contain.text", emptyMessage)
+        .and("contain.text", "Перетащите её сюда, затем добавьте начинку и соусы по вкусу.");
       cy.get(elementTop).should("not.exist");
       cy.get(elementBottom).should("not.exist");
       cy.get(pricingText).should("not.exist");
+      cy.contains("button", "Оформить заказ").should("not.exist");
+      cy.get(zone).then(($zone) => {
+        const before = $zone[0].getBoundingClientRect();
 
-      cy.contains('[data-cy="ingredient"]', "Краторная булка N-200i").trigger("dragstart");
-      cy.contains(emptyMessage).should("be.visible");
-      cy.get('[data-cy="constructor-drop-zone"]').trigger("drop");
+        cy.contains('[data-cy="ingredient"]', bun).trigger("dragstart", event);
+        cy.get(zone).should("not.have.attr", "data-drag-over");
+        cy.get(zone).trigger("dragover", event);
+        cy.get(zone).should("have.attr", "data-drag-over", "true");
+        cy.get(zone).trigger("drop", event);
+
+        cy.get(zone).should(($filled) => {
+          const after = $filled[0].getBoundingClientRect();
+          expect(after.left).to.equal(before.left);
+          expect(after.top).to.equal(before.top);
+          expect(after.width).to.equal(before.width);
+          expect(after.height).to.equal(before.height);
+        });
+      });
 
       cy.contains(emptyMessage).should("not.exist");
-      cy.get(elementTop).contains("Краторная булка N-200i (верх)");
-      cy.get(elementBottom).contains("Краторная булка N-200i (низ)");
+      cy.get(elementTop).should("contain.text", bun).and("contain.text", "Верх");
+      cy.get(elementBottom).should("contain.text", bun).and("contain.text", "Низ");
+      cy.get(zone).should("contain.text", "Итого");
       cy.get(pricingText).should("have.text", "2510");
+
+      cy.contains('[data-cy="ingredient"]', bun).trigger("dragstart", event);
+      cy.get(zone).trigger("dragover", event);
+      cy.get(zone).should("have.attr", "data-drag-over", "true");
+      cy.get(elementTop).should("be.visible");
+      cy.get(pricingText).should("be.visible");
+      cy.contains(emptyMessage).should("not.exist");
+      cy.contains('[data-cy="ingredient"]', bun).trigger("dragend", event);
     });
 
     it("should drag topping", () => {
@@ -81,6 +143,10 @@ describe("burger constructor", () => {
       cy.contains(emptyMessage).should("not.exist");
       cy.get('[data-cy="constructor-topping"]').contains("Мясо бессмертных моллюсков Protostomia");
       cy.get(pricingText).should("have.text", "1337");
+
+      cy.get('button[aria-label="Удалить Мясо бессмертных моллюсков Protostomia"]').click();
+      cy.contains(emptyMessage).should("be.visible");
+      cy.get(pricingText).should("not.exist");
     });
   });
 
