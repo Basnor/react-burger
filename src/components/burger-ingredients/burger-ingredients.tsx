@@ -56,7 +56,8 @@ function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
   const ingredientsRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(IngredientType.Bun);
-  const [hasMore, setHasMore] = useState(false);
+  const [hasMoreAbove, setHasMoreAbove] = useState(false);
+  const [hasMoreBelow, setHasMoreBelow] = useState(false);
   const { ingredients, error, request } = useAppSelector((store) => store.ingredients);
 
   useEffect(() => {
@@ -79,11 +80,13 @@ function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
         return;
       }
 
-      const maxScroll = catalog.scrollHeight - catalog.clientHeight;
-      const hasMoreBelow = maxScroll - catalog.scrollTop > 2;
-      const atEnd = maxScroll > 2 && !hasMoreBelow;
+      const { scrollHeight, clientHeight, scrollTop } = catalog;
+      const maxScroll = scrollHeight - clientHeight;
+      const moreBelow = maxScroll - scrollTop > 2;
+      const atEnd = maxScroll > 2 && !moreBelow;
       const visibleSection = atEnd ? sections[0] : active;
-      setHasMore(hasMoreBelow);
+      setHasMoreAbove(maxScroll > 2 && scrollTop > 2);
+      setHasMoreBelow(moreBelow);
       setCurrent(visibleSection?.value ?? IngredientType.Bun);
     };
 
@@ -148,8 +151,13 @@ function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
         >
           {availableIngredientTabs.map((type) => {
             return (
-              <section id={type.value} key={type.value}>
-                <h2 className={`${styles.sectionTitle} text text_type_main-medium`}>{type.name}</h2>
+              <section
+                className={styles.category}
+                id={type.value}
+                key={type.value}
+                aria-labelledby={`${type.value}-heading`}
+              >
+                <h2 id={`${type.value}-heading`} className={styles.sectionTitle}>{type.name}</h2>
 
                 <div className={styles.group}>
                   {filteredIngredients(type.value).map((ingredient) => {
@@ -166,7 +174,12 @@ function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
             );
           })}
         </div>
-        {!mobile && hasMore && <div className={styles.scrollFade} aria-hidden="true" data-cy="catalog-scroll-fade" />}
+        {!mobile && hasMoreAbove && (
+          <div className={`${styles.scrollFade} ${styles.scrollFadeTop}`} aria-hidden="true" data-cy="catalog-scroll-fade-top" />
+        )}
+        {!mobile && hasMoreBelow && (
+          <div className={`${styles.scrollFade} ${styles.scrollFadeBottom}`} aria-hidden="true" data-cy="catalog-scroll-fade" />
+        )}
       </div>
     </div>
   );

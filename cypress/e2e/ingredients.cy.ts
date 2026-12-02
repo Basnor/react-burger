@@ -16,19 +16,24 @@ describe("burger ingredients", () => {
   describe("desktop catalog navigation", () => {
     const catalog = '[role="region"][aria-label="Каталог ингредиентов"]';
     const tabs = '[role="group"][aria-label="Категории ингредиентов"]';
+    const topFade = '[data-cy="catalog-scroll-fade-top"]';
     const fade = '[data-cy="catalog-scroll-fade"]';
 
     it("scrolls the catalog from its tabs and updates the active category during scrolling", () => {
       cy.wait("@getIngredients");
       cy.get(catalog).should("have.attr", "tabindex", "0");
       cy.get(fade).should("be.visible").and("have.css", "pointer-events", "none");
+      cy.get(topFade).should("not.exist");
 
       cy.contains(`${tabs} button`, "Соусы").click();
       cy.get(catalog).its("0.scrollTop").should("be.gt", 0);
       cy.window().its("scrollY").should("eq", 0);
       cy.contains(`${tabs} button`, "Соусы").should("have.attr", "aria-current", "true");
+      cy.get(topFade).should("be.visible").and("have.css", "pointer-events", "none");
+      cy.get(fade).should("be.visible");
 
       cy.get(catalog).scrollTo("top");
+      cy.get(topFade).should("not.exist");
       cy.contains(`${tabs} button`, "Булки").should("have.attr", "aria-current", "true");
       cy.get(fade).should("be.visible");
 
@@ -39,10 +44,12 @@ describe("burger ingredients", () => {
 
       cy.viewport(1920, 1800);
       cy.get(catalog).scrollTo("bottom");
+      cy.get(topFade).should("be.visible");
       cy.contains(`${tabs} button`, "Начинки").should("have.attr", "aria-current", "true");
       cy.get(fade).should("not.exist");
 
       cy.viewport(1920, 3000);
+      cy.get(topFade).should("not.exist");
       cy.get(catalog).should(($catalog) => {
         expect($catalog[0].scrollHeight).to.equal($catalog[0].clientHeight);
       });
@@ -79,12 +86,16 @@ describe("burger ingredients", () => {
           expect(scrollport.getBoundingClientRect().bottom).to.be.closeTo(height - 16, 1);
           expect(win.document.documentElement.scrollHeight).to.equal(height);
         });
-        cy.get(`${catalog} section > h2`).should(($headings) => {
-          expect($headings).to.have.length(3);
-          $headings.each((_, heading) => {
-            expect(Cypress.$(heading)).to.have.css("font-size", "18px")
-              .and.to.have.css("text-align", "left")
-              .and.to.have.css("text-transform", "none");
+        cy.get(`${catalog} section`).should(($sections) => {
+          expect($sections).to.have.length(3);
+          $sections.each((_, section) => {
+            const panel = Cypress.$(section);
+            expect(panel).to.have.css("background-color", "rgb(25, 25, 31)")
+              .and.to.have.css("border-radius", "22px")
+              .and.to.have.css("padding", "20px");
+            expect(panel.children("h2")).to.have.css("font-size", "18px")
+              .and.to.have.css("font-weight", "600")
+              .and.to.have.css("text-align", "left");
           });
         });
       }
