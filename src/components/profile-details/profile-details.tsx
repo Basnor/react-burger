@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo } from "react";
-import { Button, EmailInput, Input, PasswordInput } from "@ya.praktikum/react-developer-burger-ui-components";
+import React, { useCallback, useEffect, useMemo } from "react";
+import { Button, EmailInput, PasswordInput } from "@ya.praktikum/react-developer-burger-ui-components";
 
+import styles from "./profile-details.module.css";
+import Input from "../input/input";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import useForm from "../../hooks/useForm";
 import { getValuable, isObjectEmpty } from "../../utils/helpers";
@@ -34,27 +36,29 @@ export function ProfileDetails() {
     };
 
     return getValuable(changes);
-  }, [values])
+  }, [values, user?.email, user?.name]);
 
-  const resetFormChanges = () => {
+  const resetFormChanges = useCallback(() => {
     setValues({
       name: user?.name || "",
       email: user?.email || "",
       password: "",
     });
-  };
-  
+  }, [setValues, user]);
+
   useEffect(() => {
     if (user) {
       resetFormChanges();
     }
-  }, [user]);
+  }, [resetFormChanges, user]);
 
   return (
     <form
+      className={styles.form}
       onSubmit={handleSubmit}
       onReset={() => resetFormChanges()}
     >
+      <h1 className={`${styles.title} text text_type_main-medium`}>Профиль</h1>
       <Input
         name="name"
         value={values.name}
@@ -83,7 +87,7 @@ export function ProfileDetails() {
         disabled={request}
         autoComplete="off"
       />
-      <div>
+      <div className={styles.actions}>
         <Button
           htmlType="submit"
           type="primary"
@@ -95,7 +99,6 @@ export function ProfileDetails() {
         <Button
           htmlType="reset"
           type="primary"
-          extraClass="ml-3"
           size="medium"
           disabled={isObjectEmpty(changedValues)}
         >

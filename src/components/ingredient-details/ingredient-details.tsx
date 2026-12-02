@@ -8,7 +8,7 @@ function IngredientDetails() {
 
   const details = [
     {
-      name: "Калории,ккал",
+      name: "Калории, ккал",
       value: ingredientDetails?.calories,
     },
     {
@@ -41,11 +41,11 @@ function IngredientDetails() {
           {ingredientDetails?.name}
         </h2>
         <ul className={`${styles.nutrients} mt-8 mb-15`}>
-          {details.map((detail, index) => {
+          {details.map((detail) => {
             return (
               <li
                 className={`${styles.nutrient} text text_type_main-default text_color_inactive`}
-                key={index}
+                key={detail.name}
               >
                 {detail.name}
                 <span className="text text_type_digits-default text_color_inactive">

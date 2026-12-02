@@ -1,43 +1,26 @@
 import React from "react";
-import {
-  ConstructorElement,
-  DragIcon,
-} from "@ya.praktikum/react-developer-burger-ui-components";
 
-import styles from "../burger-constructor.module.css";
-import { IIngredient } from "../../../utils/types";
-import { useAppDispatch } from "../../../hooks";
+import type { IIngredient } from "../../../utils/types";
+import { useAppDispatch, useAppSelector } from "../../../hooks";
 import { removeBurgerIngredient } from "../../../features/burger-constructor/burger-constructor-slice";
+import ConstructorIngredientRow from "./constructor-ingredient-row";
 
 export interface ToppingItemProps {
   ingredient: IIngredient & { uid: string };
   index: number;
+  preview?: boolean;
 }
 
-function ToppingItem(props: ToppingItemProps) {
-  const { ingredient } = props;
-
+function ToppingItem({ ingredient, preview }: ToppingItemProps) {
   const dispatch = useAppDispatch();
-  
-  const handleRemove = () => {
-    dispatch(
-      removeBurgerIngredient({
-        ingredient
-      })
-    );
-  };
+  const pending = useAppSelector((store) => store.createOrder.request);
 
   return (
-    <div className={styles.topping} data-cy="constructor-topping">
-      <DragIcon type="primary" />
-      <ConstructorElement
-        text={ingredient.name}
-        price={ingredient.price}
-        thumbnail={ingredient.image_mobile}
-        extraClass="mr-2"
-        handleClose={() => handleRemove()}
-      />
-    </div>
+    <ConstructorIngredientRow
+      ingredient={ingredient}
+      preview={preview}
+      onRemove={pending ? undefined : () => dispatch(removeBurgerIngredient({ ingredient }))}
+    />
   );
 }
 

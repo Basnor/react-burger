@@ -23,6 +23,7 @@ describe("service is available", function () {
   });
 
   it("renders public and personal order feeds with Russian dates", function () {
+    cy.viewport(1280, 800);
     const orderName = "Тестовый космический бургер";
     const createdAt = "2026-01-13T12:00:00.000Z";
     const order = {
@@ -71,7 +72,7 @@ describe("service is available", function () {
     cy.get('[data-cy="modal"]').should("contain.text", orderName);
     cy.get('[aria-label="Закрыть"] > svg').click();
 
-    cy.contains("Личный кабинет").click();
+    cy.contains("a", "Личный кабинет").click();
     cy.contains("a", "История заказов").click();
     cy.location("hash").should("eq", "#/profile/orders");
     cy.get("@feedSocket").should(

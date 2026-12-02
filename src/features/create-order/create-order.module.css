@@ -16,3 +16,39 @@
   width: 120px;
   height: 120px;
 }
+
+.title {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .wrapper {
+    box-sizing: border-box;
+    min-height: 100%;
+    padding: 12px max(16px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    text-align: center;
+  }
+
+  .title {
+    display: block;
+    align-self: stretch;
+    margin: 0 40px 0 0;
+    text-align: left;
+  }
+
+  .number {
+    margin: 32px 0 8px;
+    color: #8585ff;
+    font-size: clamp(44px, 14vw, 96px);
+    overflow-wrap: anywhere;
+  }
+
+  .done {
+    width: 96px;
+    height: 96px;
+  }
+
+  .wrapper > :last-child {
+    margin-bottom: 0;
+  }
+}

@@ -1,17 +1,107 @@
 .wrapper {
-  min-width: 1280px;
-  display: flex;
-  column-gap: 40px;
-  justify-content: center;
-  height: calc(100vh - 200px);
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
 }
 
 .ingredient {
-  width: 720px;
-  height: calc(100vh - 200px);
+  width: min(720px, 100%);
+  min-height: calc(100dvh - 200px);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   margin: auto;
+}
+
+@media (width >= 1024px) {
+  :global(#root):has(> .wrapper) {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+  }
+
+  :global(#root):has(> .wrapper) > header {
+    flex: none;
+  }
+
+  .wrapper {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 20px;
+    max-width: var(--desktop-content-width);
+    min-height: 400px;
+    padding: 24px var(--desktop-content-gutter) 16px;
+  }
+
+  .intro {
+    font-family: var(--constructor-font);
+  }
+
+  .intro h1 {
+    margin: 0;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 40px;
+  }
+
+  .intro p {
+    margin: 6px 0 0;
+    color: var(--constructor-muted);
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .columns {
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+    gap: 32px;
+    min-height: 0;
+  }
+}
+
+@media (width >= 1024px) and (height <= 680px) {
+  .wrapper {
+    padding-top: 16px;
+  }
+}
+
+@media (width < 1024px) {
+  .wrapper {
+    display: block;
+    min-height: 400px;
+    padding: 0 max(12px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+
+  .ingredient {
+    min-height: 0;
+  }
+
+  .orderBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: var(--background);
+  }
+
+  .orderBar button {
+    flex: 1;
+    min-height: 44px;
+    max-width: 260px;
+    padding-inline: 12px;
+  }
+
+  .price {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
 }

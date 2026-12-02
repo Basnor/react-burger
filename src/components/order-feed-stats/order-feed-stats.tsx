@@ -12,11 +12,11 @@ function OrderFeedStats() {
       <div className={styles.status}>
         <h2 className="text text_type_main-medium">Готовы:</h2>
         <ul className={styles.done}>
-          {orders && orders.slice(0, 20).map((order, index) => {
+          {orders && orders.slice(0, 20).map((order) => {
             if (order.status === OrderStatus.Done) {
               return (
                 <li
-                  key={index}
+                  key={order._id}
                   className={`${styles.done} text text_type_digits-default`}
                 >
                   {order.number}

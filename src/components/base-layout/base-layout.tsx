@@ -23,7 +23,7 @@ function BaseLayout() {
       <AppHeader />
       <Outlet />
       {orderDetails && (
-        <Modal onClose={() => dispatch(clearOrderDetails())}>
+        <Modal label="Заказ оформлен" onClose={() => dispatch(clearOrderDetails())}>
           <CreateOrder />
         </Modal>
       )}

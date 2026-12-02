@@ -1,6 +1,9 @@
 .wrapper {
-  width: 480px;
-  height: calc(100vh - 200px);
+  box-sizing: border-box;
+  width: min(480px, 100%);
+  padding: 16px;
+  text-align: center;
+  min-height: calc(100dvh - 96px);
   display: flex;
   flex-direction: column;
   justify-content: center;
