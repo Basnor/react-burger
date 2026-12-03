@@ -51,8 +51,10 @@ function scrollCatalogOnKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
   catalog.scrollTo({ top });
 }
 
-function BurgerIngredients() {
+function BurgerIngredients({ mobile = false }: { mobile?: boolean }) {
+  const Item = mobile ? IngredientItem : DraggableIngredientItem;
   const ingredientsRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
   const selectedSectionRef = useRef<{ value: IngredientType; scrollTop: number }>();
   const [current, setCurrent] = useState(IngredientType.Bun);
   const [hasMoreAbove, setHasMoreAbove] = useState(false);
@@ -67,10 +69,17 @@ function BurgerIngredients() {
       const element = catalog.querySelector<HTMLElement>(`#${value}`);
       return element ? [{ element, value }] : [];
     }).reverse();
+    const scrollContainer = mobile ? window : catalog;
 
     const updateScrollState = () => {
-      const top = catalog.getBoundingClientRect().top;
+      const bounds = mobile ? tabsRef.current?.getBoundingClientRect() : catalog.getBoundingClientRect();
+      const top = (mobile ? bounds?.bottom : bounds?.top) ?? 0;
       const active = sections.find(({ element }) => element.getBoundingClientRect().top <= top + 12);
+
+      if (mobile) {
+        setCurrent(active?.value ?? IngredientType.Bun);
+        return;
+      }
 
       const { scrollHeight, clientHeight, scrollTop } = catalog;
       const maxScroll = scrollHeight - clientHeight;
@@ -86,29 +95,33 @@ function BurgerIngredients() {
     };
 
     updateScrollState();
-    catalog.addEventListener("scroll", updateScrollState, { passive: true });
+    scrollContainer.addEventListener("scroll", updateScrollState, { passive: true });
     window.addEventListener("resize", updateScrollState);
 
-    const observer = new ResizeObserver(updateScrollState);
-    observer.observe(catalog);
-    sections.forEach(({ element }) => observer.observe(element));
+    const observer = mobile ? null : new ResizeObserver(updateScrollState);
+    observer?.observe(catalog);
+    sections.forEach(({ element }) => observer?.observe(element));
 
     return () => {
-      catalog.removeEventListener("scroll", updateScrollState);
+      scrollContainer.removeEventListener("scroll", updateScrollState);
       window.removeEventListener("resize", updateScrollState);
-      observer.disconnect();
+      observer?.disconnect();
     };
-  }, []);
+  }, [mobile]);
 
   function selectSection(tab: IngredientType) {
     const catalog = ingredientsRef.current;
     const section = catalog?.querySelector<HTMLElement>(`#${tab}`);
     if (!catalog || !section) return;
 
-    const top = section.getBoundingClientRect().top - catalog.getBoundingClientRect().top;
-    catalog.scrollTo({ top: catalog.scrollTop + top, behavior: "instant" });
-    // Keep the clicked tab at the offset the catalog can actually reach.
-    selectedSectionRef.current = { value: tab, scrollTop: catalog.scrollTop };
+    if (mobile) {
+      section.scrollIntoView();
+    } else {
+      const top = section.getBoundingClientRect().top - catalog.getBoundingClientRect().top;
+      catalog.scrollTo({ top: catalog.scrollTop + top, behavior: "instant" });
+      // Keep the clicked tab at the offset the catalog can actually reach.
+      selectedSectionRef.current = { value: tab, scrollTop: catalog.scrollTop };
+    }
     setCurrent(tab);
   }
 
@@ -122,8 +135,11 @@ function BurgerIngredients() {
 
   return (
     <div className={styles.wrapper}>
+      {mobile && <h1 className="text text_type_main-large mt-10 mb-5">Соберите бургер</h1>}
+
       <BurgerIngredientsTabs
         ingredientTypes={availableIngredientTabs}
+        tabsRef={tabsRef}
         current={current}
         onSelect={selectSection}
       />
@@ -134,10 +150,10 @@ function BurgerIngredients() {
         <div
           ref={ingredientsRef}
           className={styles.ingredients}
-          role="region"
-          aria-label="Каталог ингредиентов"
-          tabIndex={0}
-          onKeyDown={scrollCatalogOnKeyDown}
+          role={mobile ? undefined : "region"}
+          aria-label={mobile ? undefined : "Каталог ингредиентов"}
+          tabIndex={mobile ? undefined : 0}
+          onKeyDown={mobile ? undefined : scrollCatalogOnKeyDown}
         >
           {availableIngredientTabs.map((type) => {
             return (
@@ -152,9 +168,10 @@ function BurgerIngredients() {
                 <div className={styles.group}>
                   {filteredIngredients(type.value).map((ingredient) => {
                     return (
-                      <DraggableIngredientItem
+                      <Item
                         key={ingredient._id}
                         ingredient={ingredient}
+                        mobile={mobile}
                       />
                     );
                   })}
@@ -163,10 +180,10 @@ function BurgerIngredients() {
             );
           })}
         </div>
-        {hasMoreAbove && (
+        {!mobile && hasMoreAbove && (
           <div className={`${styles.scrollFade} ${styles.scrollFadeTop}`} aria-hidden="true" data-cy="catalog-scroll-fade-top" />
         )}
-        {hasMoreBelow && (
+        {!mobile && hasMoreBelow && (
           <div className={`${styles.scrollFade} ${styles.scrollFadeBottom}`} aria-hidden="true" data-cy="catalog-scroll-fade" />
         )}
       </div>

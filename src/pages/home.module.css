@@ -72,10 +72,36 @@
   .wrapper {
     display: block;
     min-height: 400px;
-    padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+    padding: 0 max(12px, env(safe-area-inset-right)) calc(76px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
 
   .ingredient {
     min-height: 0;
+  }
+
+  .orderBar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 8px max(12px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: var(--background);
+  }
+
+  .orderBar button {
+    flex: 1;
+    min-height: 44px;
+    max-width: 260px;
+    padding-inline: 12px;
+  }
+
+  .price {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
   }
 }
