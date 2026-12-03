@@ -4,6 +4,7 @@ import {
   addBurgerIngredient,
   burgerConstructorSlice,
   moveBurgerIngredient,
+  removeBurgerBun,
   removeBurgerIngredient,
   resetBurgerIngredients,
 } from "./burger-constructor-slice";
@@ -189,6 +190,14 @@ test("ignores bun removals through the topping action", () => {
     toppings: [addedToppingIngredient],
     bun: addedBunIngredient,
   });
+});
+
+test("removes the bun and keeps the toppings", () => {
+  const cart = { bun: addedBunIngredient, toppings };
+  const state = reducer(cart, removeBurgerBun());
+
+  expect(state.bun).toBeUndefined();
+  expect(state.toppings).toEqual(toppings);
 });
 
 test("should handle burger ingredient being moved", () => {

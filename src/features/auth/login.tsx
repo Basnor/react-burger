@@ -1,5 +1,6 @@
 import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
+import type { Location } from "react-router";
 import {
   Button,
   EmailInput,
@@ -22,6 +23,7 @@ function Login() {
   const navigate = useNavigate();
   const location = useAppLocation();
   
+  const returnTo = location.state?.from as Location | string | undefined;
   const { request, user, error } = useAppSelector((store) => store.auth);
   const { values, handleChange, handleSubmit, isValid } = useForm<ILoginForm>({
     initialState: {
@@ -39,8 +41,11 @@ function Login() {
       return;
     }
 
-    navigate(location?.state?.from || ROUTES.HOME);
-  }, [user]);
+    navigate(returnTo || ROUTES.HOME, {
+      replace: true,
+      state: typeof returnTo === "object" ? returnTo.state : undefined,
+    });
+  }, [navigate, returnTo, user]);
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>

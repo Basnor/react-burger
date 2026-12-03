@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from "react";
 import { RouteProps, useNavigate } from "react-router";
+import type { Location } from "react-router";
 
 import { useAppDispatch, useAppLocation, useAppSelector } from "../../hooks";
 import { getUser } from "../../features/user/user-slice";
@@ -37,12 +38,17 @@ function ProtectedRoute({ children, role = Role.GUEST }: ProtectedRouteParams) {
 
   const navigatePage = useCallback(() => {
     switch (role) {
-      case Role.GUEST:
+      case Role.GUEST: {
         if (!!user) {
-          navigate(location?.state?.from || ROUTES.HOME);
+          const returnTo = location.state?.from as Location | string | undefined;
+          navigate(returnTo || ROUTES.HOME, {
+            replace: true,
+            state: typeof returnTo === "object" ? returnTo.state : undefined,
+          });
         }
 
         break;
+      }
       case Role.USER:
         if (!user) {
           navigate(ROUTES.LOGIN, { state: { from: location } });

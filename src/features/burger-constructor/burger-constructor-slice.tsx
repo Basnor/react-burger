@@ -50,6 +50,9 @@ export const burgerConstructorSlice = createSlice({
 
       state.toppings = state.toppings.filter(({ uid }) => uid !== ingredient.uid);
     },
+    removeBurgerBun: (state) => {
+      state.bun = undefined;
+    },
     moveBurgerIngredient: (
       state,
       action: PayloadAction<{ dragIndex: number; hoverIndex: number }>
@@ -79,6 +82,7 @@ export const burgerConstructorSlice = createSlice({
 export const {
   resetBurgerIngredients,
   removeBurgerIngredient,
+  removeBurgerBun,
   addBurgerIngredient,
   moveBurgerIngredient,
 } = burgerConstructorSlice.actions;

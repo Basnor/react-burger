@@ -6,13 +6,14 @@ import type { IngredientTypeProps } from "../burger-ingredients";
 
 interface BurgerIngredientsTabsProps {
   ingredientTypes: IngredientTypeProps[];
+  tabsRef: React.RefObject<HTMLDivElement>;
   current: IngredientType;
   onSelect: (tab: IngredientType) => void;
 }
 
-function BurgerIngredientsTabs({ ingredientTypes, current, onSelect }: BurgerIngredientsTabsProps) {
+function BurgerIngredientsTabs({ ingredientTypes, tabsRef, current, onSelect }: BurgerIngredientsTabsProps) {
   return (
-    <div className={styles.tabs} role="group" aria-label="Категории ингредиентов">
+    <div ref={tabsRef} className={styles.tabs} role="group" aria-label="Категории ингредиентов">
       {ingredientTypes.map((tab) => (
         <button
           key={tab.value}
