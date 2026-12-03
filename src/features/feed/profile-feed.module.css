@@ -17,3 +17,24 @@
   margin: 0;
   overflow-y: auto;
 }
+.title {
+  display: none;
+}
+
+@media (width < 1024px) {
+  .wrapper,
+  .orders {
+    max-width: none;
+    overflow: visible;
+  }
+
+  .title {
+    display: block;
+    margin: 0 0 16px;
+    text-align: center;
+  }
+
+  .orders {
+    padding: 0;
+  }
+}

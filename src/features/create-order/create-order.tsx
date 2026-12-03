@@ -9,6 +9,7 @@ function CreateOrder() {
 
   return (
     <div className={`${styles.wrapper} pl-25 pr-25`}>
+      <p className={`${styles.title} text text_type_main-medium`}>Заказ оформлен</p>
       <h1 className={`${styles.number} text text_type_digits-large mt-30 mb-8`}>
         {orderDetails?.order.number}
       </h1>

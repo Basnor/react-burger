@@ -11,7 +11,7 @@ import { ORDERS_URL } from "../utils/contants";
 function Profile() {
   const dispatch = useAppDispatch();
   const location = useLocation();
-  const state = location.state as { backgroundLocation?: Location };
+  const state = location.state as { backgroundLocation?: ReturnType<typeof useLocation> } | null;
   const { orderId } = useParams<{ orderId?: string }>();
 
   useEffect(() => {
@@ -20,7 +20,7 @@ function Profile() {
     return () => {
       dispatch(disconnect());
     };
-  }, []);
+  }, [dispatch]);
 
   return (
     <>
@@ -30,9 +30,9 @@ function Profile() {
           <Outlet />
         </main>
       ) : (
-        <div className={styles.order}>
+        <main className={styles.order}>
           <OrderDetails />
-        </div>
+        </main>
       )}
     </>
   );

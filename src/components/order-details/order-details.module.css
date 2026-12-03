@@ -66,10 +66,59 @@
   box-sizing: border-box;
 }
 
+@media (width < 1024px) {
+  .wrapper {
+    padding: 12px max(12px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    overflow-wrap: anywhere;
+  }
+
+  .number {
+    align-self: flex-start;
+    margin: 0 56px 16px 0;
+  }
+
+  .ingredients {
+    max-height: none;
+    padding-right: 0;
+    overflow: visible;
+  }
+
+  .ingredient {
+    gap: 8px;
+  }
+
+  .image {
+    width: 40px;
+    height: 40px;
+  }
+
+  .name {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  .price {
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  .total {
+    gap: 8px;
+  }
+}
+
 .title {
   display: none;
 }
 
 .message {
   padding: 16px 56px 16px 12px;
+}
+
+@media (width < 1024px) {
+  .title {
+    display: block;
+    margin: 0 48px 12px 0;
+  }
 }
