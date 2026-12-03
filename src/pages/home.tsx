@@ -10,32 +10,31 @@ import CustomDragLayer from "../components/custom-drag-layer/custom-drag-layer";
 import Modal from "../components/modal/modal";
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { clearIngredientDetails, initIngredientDetails } from "../features/ingredients/ingredients-slice";
+import { getUser } from "../features/user/user-slice";
 import { ROUTES } from "../utils/contants";
+import { getCookie } from "../utils/cookie";
 
 function Home() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as { backgroundLocation?: ReturnType<typeof useLocation> };
+  const state = location.state as { backgroundLocation?: ReturnType<typeof useLocation> } | null;
 
   const { ingredients, ingredientDetails, request, error, loaded } = useAppSelector((store) => store.ingredients);
   const { ingredientId } = useParams<{ ingredientId?: string }>();
 
   useEffect(() => {
-    if (!ingredientId) {
-      return;
-    }
+    if (getCookie("accessToken")) void dispatch(getUser());
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (!ingredientId) return;
 
     dispatch(initIngredientDetails({ ingredientId }));
-
     return () => {
       dispatch(clearIngredientDetails());
     };
   }, [dispatch, ingredients, ingredientId]);
-
-  function handleModalClose() {
-    navigate(state?.backgroundLocation || ROUTES.HOME, { replace: true, preventScrollReset: true });
-  }
 
   if (ingredientId && !state?.backgroundLocation) {
     const missing = loaded && !request && !ingredients.some(({ _id }) => _id === ingredientId);
@@ -53,13 +52,21 @@ function Home() {
 
   return (
     <main className={styles.wrapper}>
-      <DndProvider backend={HTML5Backend}>
-        <BurgerIngredients />
-        <BurgerConstructor />
-        <CustomDragLayer />
-      </DndProvider>
+      <div className={styles.intro}>
+        <h1>Соберите бургер</h1>
+        <p>Выберите ингредиенты слева и перетащите их вправо</p>
+      </div>
+      <div className={styles.columns}>
+        <DndProvider backend={HTML5Backend}>
+          <BurgerIngredients />
+          <BurgerConstructor />
+          <CustomDragLayer />
+        </DndProvider>
+      </div>
       {ingredientId && ingredientDetails && (
-        <Modal onClose={handleModalClose}>
+        <Modal
+          onClose={() => navigate(state?.backgroundLocation || ROUTES.HOME, { replace: true, preventScrollReset: true })}
+        >
           <Outlet />
         </Modal>
       )}

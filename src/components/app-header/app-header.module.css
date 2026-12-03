@@ -1,48 +1,98 @@
 .header {
-  width: 100%;
-  min-width: max-content;
   background: var(--background);
-  box-shadow: 0px 24px 32px rgba(0, 0, 0, 0.04),
-    0px 16px 24px rgba(0, 0, 0, 0.04), 
-    0px 4px 8px rgba(0, 0, 0, 0.04),
-    0px 0px 1px rgba(0, 0, 0, 0.04);
 }
 
 .navigation {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
   max-width: 1280px;
-  min-width: 1280px;
-  display: flex;
+  min-height: 88px;
   margin: auto;
+  padding: 0 20px;
 }
 
 .links {
-  display: inline-block;
-  list-style-type: none;
-  text-align: start;
-  padding-left: 0;
-  flex: 1 1 33%;
-  margin: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.link,
-.link a {
-  display: contents;
+.navigation > .links:last-child {
+  justify-content: flex-end;
 }
 
-.link a button {
+.links a,
+.links summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 8px;
   color: var(--text-inactive-color);
+  font-size: 16px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
-.link a button svg {
-  fill: var(--text-inactive-color);
-  transition: var(--common-transition);
+.links a[aria-current],
+.links a:hover,
+.links summary {
+  color: var(--text-primary-color);
 }
 
-.link a.active button {
-  color: white;
+.links a:not([aria-current], :hover) svg {
+  opacity: 0.65;
 }
 
-.link:hover a button svg,
-.link a.active button svg {
-  fill: white;
+.logo {
+  display: grid;
+  place-items: center;
+}
+
+@media (width >= 1024px) {
+  .navigation {
+    max-width: var(--desktop-content-width);
+    min-height: 64px;
+    padding-inline: var(--desktop-content-gutter);
+    font-family: var(--constructor-font);
+  }
+
+  .navigation .links a {
+    min-height: 44px;
+    color: var(--constructor-muted);
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  .navigation .links a:hover {
+    color: var(--text-primary-color);
+    background: #23232c;
+  }
+
+  .navigation .links a[aria-current="page"] {
+    color: var(--text-primary-color);
+    background: #2a273b;
+  }
+
+  .navigation .links a svg {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .navigation a:focus-visible {
+    outline-color: var(--constructor-focus);
+  }
+
+  .logo svg {
+    width: 232px;
+    height: 40px;
+  }
 }

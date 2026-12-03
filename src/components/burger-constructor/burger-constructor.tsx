@@ -1,40 +1,34 @@
-import React, { useEffect } from "react";
+import React, { useState, type CSSProperties } from "react";
 import { useDrop } from "react-dnd";
 import { Button } from "@ya.praktikum/react-developer-burger-ui-components";
 import { nanoid } from "@reduxjs/toolkit";
 
 import styles from "./burger-constructor.module.css";
 import BurgerConstructorBuns from "./components/burger-constructor-buns";
-import { DragType, IIngredient } from "../../utils/types";
+import { DragType } from "../../utils/types";
 import { useAppDispatch, useAppSelector } from "../../hooks";
 import BurgerConstructorToppings from "./components/burger-constructor-toppings";
-import { addBurgerIngredient, selectConstructorIngredients } from "../../features/burger-constructor/burger-constructor-slice";
+import { addBurgerIngredient } from "../../features/burger-constructor/burger-constructor-slice";
 import BurgerConstructorPrice from "./components/burger-constructor-price";
 import BurgerConstructorEmptyState from "./components/burger-constructor-empty-state";
-import { getCookie } from "../../utils/cookie";
-import { getUser } from "../../features/user/user-slice";
-
+import type { IngredientDragItem } from "../burger-ingredients/components/draggable";
 import useCheckout from "./use-checkout";
 
 function BurgerConstructor() {
   const dispatch = useAppDispatch();
-  const { checkout, disabled } = useCheckout();
-  const constructorIngredients = useAppSelector((store) => selectConstructorIngredients(store.burgerConstructor));
+  const [scrollbarWidth, setScrollbarWidth] = useState(0);
+  const { checkout, disabled, pending } = useCheckout();
+  const hasIngredients = useAppSelector(({ burgerConstructor }) =>
+    !!burgerConstructor.bun || burgerConstructor.toppings.length > 0
+  );
 
-  useEffect(() => {
-    if (!getCookie("accessToken")) {
-      return;
-    }
-
-    dispatch(getUser());
-  }, [dispatch]);
-
-  const [{ isDragging }, dropRef] = useDrop({
+  const [{ dropActive }, dropRef] = useDrop({
     accept: DragType.Ingredient,
+    canDrop: () => !pending,
     collect: (monitor) => ({
-      isDragging: monitor.canDrop(),
+      dropActive: monitor.isOver() && monitor.canDrop(),
     }),
-    drop: (ingredient: IIngredient) =>
+    drop: ({ ingredient }: IngredientDragItem) =>
       dispatch(
         addBurgerIngredient({
           ingredient: {
@@ -45,38 +39,44 @@ function BurgerConstructor() {
       ),
   });
 
-
   return (
-    <>
-      <div
-        className={`${styles.wrapper} ml-4 mr-4 mt-25`}
-        data-cy="constructor-drop-zone"
-        ref={dropRef}
-        onDragOver={(e) => e.preventDefault()}
-      >
-        <div className={styles.layers}>
-          <BurgerConstructorBuns>
-            <BurgerConstructorToppings />
-          </BurgerConstructorBuns>
-          {!!constructorIngredients.length && (
-            <div className={`${styles.pricing} mt-10 mr-8`}>
-              <BurgerConstructorPrice />
-              <Button
-                htmlType="button"
-                type="primary"
-                size="large"
-                extraClass="ml-10"
-                onClick={checkout}
-                disabled={disabled}
-              >
-                Оформить заказ
-              </Button>
+    <div
+      className={styles.wrapper}
+      style={{ "--toppings-native-gutter": `${scrollbarWidth}px` } as CSSProperties}
+      data-cy="constructor-drop-zone"
+      data-empty={hasIngredients ? undefined : "true"}
+      data-drag-over={dropActive ? "true" : undefined}
+      ref={dropRef}
+      onDragOver={(event) => event.preventDefault()}
+    >
+      {hasIngredients ? (
+        <>
+          <div className={styles.layers}>
+            <BurgerConstructorBuns>
+              <BurgerConstructorToppings onScrollbarWidthChange={setScrollbarWidth} />
+            </BurgerConstructorBuns>
+          </div>
+          <div className={styles.pricing}>
+            <div className={styles.total}>
+              <span>Итого</span>
+              <span className={styles.totalPrice}><BurgerConstructorPrice /></span>
             </div>
-          )}
-        </div>
-        <BurgerConstructorEmptyState isDragging={isDragging} />
-      </div>
-    </>
+            <Button
+              htmlType="button"
+              type="primary"
+              size="medium"
+              extraClass={styles.checkoutButton}
+              onClick={checkout}
+              disabled={disabled}
+            >
+              Оформить заказ
+            </Button>
+          </div>
+        </>
+      ) : (
+        <BurgerConstructorEmptyState />
+      )}
+    </div>
   );
 }
 

@@ -1,5 +1,17 @@
 @import "@csstools/normalize.css";
 
+:root {
+  --desktop-content-width: 1280px;
+  --desktop-content-gutter: 24px;
+  --constructor-font: "Golos Text Variable", system-ui, sans-serif;
+  --constructor-muted: #b5b5c3;
+  --constructor-focus: #b5a7ff;
+}
+
+body {
+  font-family: "Jet Brains Mono", monospace;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -11,4 +23,11 @@
 ::-webkit-scrollbar-thumb {
   background-color: var(--text-inactive-color);
   border: 3px solid var(--text-inactive-color);
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--colors-interface-accent);
+  outline-offset: 2px;
 }

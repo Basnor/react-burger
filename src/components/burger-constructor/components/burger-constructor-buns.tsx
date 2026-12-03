@@ -1,39 +1,30 @@
 import React, { ReactNode } from "react";
-import { ConstructorElement } from "@ya.praktikum/react-developer-burger-ui-components";
 
 import { useAppSelector } from "../../../hooks";
+import styles from "../burger-constructor.module.css";
+import ConstructorIngredientRow from "./constructor-ingredient-row";
 
 interface BurgerConstructorBunsProps {
   children: ReactNode;
 }
 
-function BurgerConstructorBuns(props: BurgerConstructorBunsProps) {
-  const { children } = props;
-
+function BurgerConstructorBuns({ children }: BurgerConstructorBunsProps) {
   const bun = useAppSelector((store) => store.burgerConstructor.bun);
 
-  return bun ? (
+  return (
     <>
-      <ConstructorElement
-        type="top"
-        isLocked={true}
-        text={`${bun.name} (верх)`}
-        price={bun.price}
-        thumbnail={bun.image_mobile}
-        extraClass="ml-8 mr-2"
-      />
+      {bun && (
+        <div className={styles.fixedRow}>
+          <ConstructorIngredientRow ingredient={bun} position="top" />
+        </div>
+      )}
       {children}
-      <ConstructorElement
-        type="bottom"
-        isLocked={true}
-        text={`${bun.name} (низ)`}
-        price={bun.price}
-        thumbnail={bun.image_mobile}
-        extraClass="ml-8 mr-2"
-      />
+      {bun && (
+        <div className={styles.fixedRow}>
+          <ConstructorIngredientRow ingredient={bun} position="bottom" />
+        </div>
+      )}
     </>
-  ) : (
-    <>{children}</>
   );
 }
 

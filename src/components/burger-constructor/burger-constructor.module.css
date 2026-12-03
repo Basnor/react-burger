@@ -1,50 +1,292 @@
 .wrapper {
-  width: 600px;
-  max-height: inherit;
-  position: relative;
-  user-select: none;
-}
-
-.layers {
-  max-height: 100%;
+  --constructor-surface: #17171c;
+  --toppings-scrollbar-size: 8px;
+  --toppings-scrollbar-offset: 6px;
+  --toppings-scrollbar-track: var(--background-element);
+  --toppings-gutter: max(var(--toppings-scrollbar-size), var(--toppings-native-gutter));
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid #292930;
+  border-radius: 16px;
+  background: var(--constructor-surface);
+  font-family: var(--constructor-font);
 }
 
+.wrapper[data-empty] {
+  padding: 24px;
+  border-style: dashed;
+  border-color: #474754;
+  background: var(--background);
+}
+
+.wrapper[data-drag-over] {
+  --constructor-surface: #211e31;
+  border-style: solid;
+  border-color: #8585ff;
+  background: var(--constructor-surface);
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.empty h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 26px;
+}
+
+.empty p {
+  max-width: 280px;
+  margin: 0;
+  color: var(--constructor-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.layers,
+.toppingsPanel,
 .toppings {
   display: flex;
   flex-direction: column;
-  row-gap: 16px;
-  list-style-type: none;
-  margin: 0;
-  padding: 0;
-  overflow-y: auto;
+  min-height: 0;
 }
 
-.topping {
+.layers {
+  gap: 12px;
+  padding-inline-start: var(--toppings-gutter);
+}
+
+.toppingsPanel {
+  --toppings-content-inset: calc(var(--toppings-gutter) + var(--toppings-scrollbar-offset));
+  position: relative;
+  margin-inline-end: calc(-1 * var(--toppings-scrollbar-offset));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.toppingsPanel[data-scrollable]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--toppings-scrollbar-size);
+  border-radius: 4px;
+  background: var(--toppings-scrollbar-track);
+  pointer-events: none;
+}
+
+.toppingsViewport {
+  min-height: 0;
+  padding-inline-end: calc(var(--toppings-content-inset) - var(--toppings-native-gutter));
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-inactive-color) var(--toppings-scrollbar-track);
+}
+
+.toppingsViewport:focus-visible {
+  outline: 2px solid var(--constructor-focus);
+  outline-offset: -2px;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .toppingsViewport {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+  }
+
+  .toppingsViewport::-webkit-scrollbar {
+    width: var(--toppings-scrollbar-size);
+  }
+
+  .toppingsViewport::-webkit-scrollbar-track {
+    border-radius: 4px;
+    background: var(--toppings-scrollbar-track);
+  }
+
+  .toppingsViewport::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 4px;
+    background: var(--text-inactive-color);
+  }
+}
+
+.fixedRow {
+  flex: none;
+  padding-inline-end: var(--toppings-gutter);
+}
+
+.toppings {
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toppingsFade {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0 var(--toppings-content-inset);
+  height: 22px;
+  background: linear-gradient(var(--fade-direction), var(--constructor-surface), transparent);
+  pointer-events: none;
+}
+
+.toppingsFadeTop {
+  --fade-direction: to bottom;
+  top: 0;
+}
+
+.toppingsFadeBottom {
+  --fade-direction: to top;
+  bottom: 0;
+}
+
+.row {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 24px 56px minmax(0, 1fr) 88px 44px;
+  align-items: center;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--background);
+  font-family: var(--constructor-font);
+}
+
+.row:has(.remove):hover {
+  background: #23232b;
+}
+
+.handle,
+.lock,
+.remove {
+  display: grid;
+  place-items: center;
+}
+
+.row:has(.remove) .handle {
+  cursor: grab;
+}
+
+.handle svg,
+.lock svg,
+.remove svg {
+  width: 18px;
+  height: 18px;
+}
+
+.thumbnail {
+  width: 56px;
+  height: 36px;
+  object-fit: contain;
+}
+
+.name {
+  font-size: 14px;
+  line-height: 20px;
+  overflow-wrap: anywhere;
+}
+
+.position {
+  display: block;
+  color: var(--constructor-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.rowPrice,
+.totalPrice {
   display: flex;
   align-items: center;
-  column-gap: 8px;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.rowPrice {
+  justify-content: flex-end;
+}
+
+.rowPrice svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.rowPrice :global(.text_type_digits-default) {
+  font-size: 24px;
+  line-height: 24px;
+}
+
+.remove {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.remove:hover {
+  background: #34333d;
+}
+
+.remove:focus-visible,
+.pricing .checkoutButton:focus-visible {
+  outline-color: var(--constructor-focus);
 }
 
 .pricing {
   display: flex;
-  max-height: 100%;
+  flex: none;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-inline: var(--toppings-gutter);
+  padding: 12px 0 0;
+  border-top: 1px solid #35353f;
 }
 
-.empty {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--background);
-  opacity: 0.9;
-  color: var(--text-inactive-color);
+.total {
+  display: grid;
+  gap: 2px;
+  color: var(--constructor-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.totalPrice {
+  color: var(--text-primary-color);
+}
+
+.totalPrice :global(.text_type_digits-medium) {
+  font-size: 32px;
+  line-height: 32px;
+}
+
+.pricing .checkoutButton {
+  box-sizing: border-box;
+  flex: none;
+  width: 184px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  font: 600 15px/20px var(--constructor-font);
 }
