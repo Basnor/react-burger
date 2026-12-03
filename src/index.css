@@ -25,9 +25,24 @@ body {
   border: 3px solid var(--text-inactive-color);
 }
 
+html:has(dialog[data-cy="modal"][open]) {
+  overflow: hidden;
+}
+
 button:focus-visible,
 a:focus-visible,
 summary:focus-visible {
   outline: 2px solid var(--colors-interface-accent);
   outline-offset: 2px;
+}
+
+@media (width < 1024px) {
+  form :is(.input__container, .input_size_default) {
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  form input {
+    font-size: 16px;
+  }
 }

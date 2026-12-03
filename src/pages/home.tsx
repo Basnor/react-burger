@@ -65,6 +65,7 @@ function Home() {
       </div>
       {ingredientId && ingredientDetails && (
         <Modal
+          label="Детали ингредиента"
           onClose={() => navigate(state?.backgroundLocation || ROUTES.HOME, { replace: true, preventScrollReset: true })}
         >
           <Outlet />

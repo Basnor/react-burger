@@ -23,6 +23,7 @@ describe("service is available", function () {
   });
 
   it("renders public and personal order feeds with Russian dates", function () {
+    cy.viewport(1280, 800);
     const orderName = "Тестовый космический бургер";
     const createdAt = "2026-01-13T12:00:00.000Z";
     const order = {
@@ -35,6 +36,11 @@ describe("service is available", function () {
       number: 376,
     };
     const user = { name: "Test User", email: "tester@example.com" };
+    const history = Array.from({ length: 20 }, (_, index) => ({
+      ...order,
+      _id: `${order._id}-${index}`,
+      number: order.number + index,
+    }));
     cy.intercept("GET", "**/api/auth/user", { success: true, user });
     cy.clock(Date.parse("2026-01-15T12:00:00.000Z"), ["Date"]);
 
@@ -56,8 +62,9 @@ describe("service is available", function () {
           win.setTimeout(() => {
             if (closed) return;
             socket.onopen?.();
+            const orders = String(url) === ALL_ORDERS_URL ? [order] : history;
             socket.onmessage?.({
-              data: JSON.stringify({ success: true, orders: [order], total: 1, totalToday: 1 }),
+              data: JSON.stringify({ success: true, orders, total: orders.length, totalToday: orders.length }),
             });
           }, 0);
           return socket;
@@ -71,7 +78,7 @@ describe("service is available", function () {
     cy.get('[data-cy="modal"]').should("contain.text", orderName);
     cy.get('[aria-label="Закрыть"] > svg').click();
 
-    cy.contains("Личный кабинет").click();
+    cy.contains("a", "Личный кабинет").click();
     cy.contains("a", "История заказов").click();
     cy.location("hash").should("eq", "#/profile/orders");
     cy.get("@feedSocket").should(
@@ -79,5 +86,15 @@ describe("service is available", function () {
       `${ORDERS_URL}?token=cypress-access-token`,
     );
     cy.contains("a", orderName).should("contain.text", "2 дня назад");
+    cy.contains("a", "История заказов").then(($link) => {
+      const top = $link[0].getBoundingClientRect().top;
+      const list = '[data-cy="profile-order-list"]';
+      cy.get(list).scrollTo("bottom");
+      cy.get(list).its("0.scrollTop").should("be.gt", 0);
+      cy.window().its("scrollY").should("eq", 0);
+      cy.contains("a", "История заказов").should(($current) => {
+        expect($current[0].getBoundingClientRect().top).to.equal(top);
+      });
+    });
   });
 });

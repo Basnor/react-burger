@@ -54,6 +54,48 @@
   place-items: center;
 }
 
+.menuButton {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.menu {
+  padding: 12px max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+}
+
+.menu h2 {
+  margin: 0 48px 16px 0;
+}
+
+.menu .links {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.menu summary > :last-child {
+  margin-left: auto;
+}
+
+.menu details[open] summary > :last-child {
+  rotate: 180deg;
+}
+
+.menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.accountLinks {
+  padding-left: 32px;
+}
+
 @media (width >= 1024px) {
   .navigation {
     max-width: var(--desktop-content-width);
@@ -92,6 +134,29 @@
   }
 
   .logo svg {
+    width: 232px;
+    height: 40px;
+  }
+}
+
+@media (width < 1024px) {
+  .navigation {
+    grid-template-columns: 1fr auto;
+    min-height: 56px;
+    padding: env(safe-area-inset-top) max(8px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+  }
+
+  .logo {
+    display: flex;
+    justify-content: center;
+    justify-self: start;
+    width: 44px;
+    min-height: 48px;
+    overflow: hidden;
+  }
+
+  .logo svg {
+    flex: 0 0 232px;
     width: 232px;
     height: 40px;
   }

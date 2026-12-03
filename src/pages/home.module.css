@@ -67,3 +67,15 @@
     padding-top: 16px;
   }
 }
+
+@media (width < 1024px) {
+  .wrapper {
+    display: block;
+    min-height: 400px;
+    padding: 0 max(12px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(12px, env(safe-area-inset-left));
+  }
+
+  .ingredient {
+    min-height: 0;
+  }
+}

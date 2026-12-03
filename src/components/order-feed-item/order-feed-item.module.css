@@ -39,7 +39,7 @@
   height: 64px;
   margin-left: -20px;
   border-radius: 50%;
-  border: -2px solid transparent;
+
   z-index: 0;
 }
 
@@ -77,4 +77,44 @@
   border-radius: inherit;
   background-color: rgba(0, 0, 0, 0.6);
   margin: -2px;
+}
+
+.order > :nth-child(2) {
+  text-align: right;
+}
+
+.name {
+  overflow-wrap: anywhere;
+}
+
+
+@media (width < 1024px) {
+  .order {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px 8px;
+    padding: 12px;
+  }
+
+  .order > :nth-child(2) {
+    font-size: 14px;
+  }
+
+  .name {
+    font-size: 18px;
+  }
+
+  .ingredients {
+    padding-left: 14px;
+  }
+
+  .ingredient {
+    width: 34px;
+    height: 34px;
+    margin-left: -12px;
+  }
+
+  .price {
+    gap: 4px;
+    white-space: nowrap;
+  }
 }

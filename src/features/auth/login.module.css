@@ -1,5 +1,5 @@
 .form {
-  width: 480px;
+  width: min(480px, 100%);
   height: calc(100vh - 200px);
   display: flex;
   flex-direction: column;
@@ -11,4 +11,27 @@
 .link {
   color: var(--colors-interface-accent);
   text-decoration: none;
+}
+
+.error {
+  color: #ff9d9d;
+}
+
+@media (width < 1024px) {
+  .form {
+    box-sizing: border-box;
+    height: auto;
+    align-items: stretch;
+    padding: 24px max(12px, env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    text-align: center;
+  }
+
+  .form > button {
+    align-self: center;
+    min-height: 44px;
+  }
+
+  .form > span {
+    margin-top: 20px;
+  }
 }

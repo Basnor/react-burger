@@ -1,58 +1,65 @@
-import React, { ReactNode, useEffect } from "react";
+import React, { ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "@ya.praktikum/react-developer-burger-ui-components";
 
 import styles from "./modal.module.css";
 
-const modalRoot = document.getElementById("react-modals");
+const modalRoot = document.getElementById("react-modals") as HTMLElement;
 
 interface ModalProps {
   onClose: () => void;
+  label: string;
   children: ReactNode;
 }
 
-function ModalOverlay(props: { onClose: () => void }) {
-  const { onClose } = props;
+function Modal({ children, label, onClose }: ModalProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
 
-  const handleClick = () => {
-    onClose();
-  };
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
 
-  return <div className={styles.overlay} onClick={handleClick}></div>;
-}
-
-function Modal(props: ModalProps) {
-  const { children, onClose } = props;
-
-  const closeModal = () => {
-    onClose();
-  };
-
-  useEffect(() => {
-    const onKeyDown = (evt: KeyboardEvent) => {
-      if (evt.key === "Escape") {
-        closeModal();
-      }
-    };
-
-    document.addEventListener("keydown", onKeyDown);
-
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    dialog.showModal();
+    return () => dialog.close();
   }, []);
 
+  useEffect(() => {
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+
+      const dialogs = modalRoot.querySelectorAll("dialog:modal");
+      if (dialogs[dialogs.length - 1] !== dialogRef.current) return;
+
+      event.preventDefault();
+      onClose();
+    }
+
+    document.addEventListener("keydown", handleEscape);
+    return () => document.removeEventListener("keydown", handleEscape);
+  }, [onClose]);
+
   return createPortal(
-    <>
-      <ModalOverlay onClose={closeModal} />
-      <div className={styles.modal} data-cy="modal">
-        <button className={styles.closeButton} onClick={closeModal} aria-label="Закрыть">
+    <dialog
+      ref={dialogRef}
+      className={styles.modal}
+      data-cy="modal"
+      aria-label={label}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget && event.detail > 0) onClose();
+      }}
+    >
+      <div className={styles.content}>
+        <button type="button" className={styles.closeButton} onClick={onClose} aria-label="Закрыть">
           <CloseIcon type="primary" />
         </button>
         {children}
       </div>
-    </>,
-    modalRoot as HTMLDivElement
+    </dialog>,
+    modalRoot
   );
 }
 

@@ -10,17 +10,18 @@ import { ROUTES } from "../../utils/contants";
 function ProfileFeed() {
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as { backgroundLocation?: Location };
+  const state = location.state as { backgroundLocation?: ReturnType<typeof useLocation> } | null;
   const { orderId } = useParams<{ orderId?: string }>();
   const orders = useAppSelector((state) => state.feed.orders);
 
   const handleModalClose = () => {
-    navigate(state?.backgroundLocation?.pathname || ROUTES.ORDERS, {replace: true});
+    navigate(state?.backgroundLocation || ROUTES.ORDERS, { replace: true, preventScrollReset: true });
   }
 
   return (
     <div className={styles.wrapper}>
-      <ul className={`${styles.orders} pr-2`}>
+      <h1 className={`${styles.title} text text_type_main-medium`}>История заказов</h1>
+      <ul className={`${styles.orders} pr-2`} data-cy="profile-order-list">
         {orders?.length ? (
           [...orders].reverse().map((order) => (
             <li key={order._id}>
@@ -32,7 +33,7 @@ function ProfileFeed() {
         )}
       </ul>
       {orderId && state?.backgroundLocation && (
-        <Modal onClose={handleModalClose}>
+        <Modal label="Детали заказа" onClose={handleModalClose}>
           <Outlet />
         </Modal>
       )}
