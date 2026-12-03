@@ -1,29 +1,24 @@
 import React, { useEffect } from "react";
 import { useDrop } from "react-dnd";
-import { useNavigate } from "react-router";
 import { Button } from "@ya.praktikum/react-developer-burger-ui-components";
 import { nanoid } from "@reduxjs/toolkit";
 
 import styles from "./burger-constructor.module.css";
 import BurgerConstructorBuns from "./components/burger-constructor-buns";
 import { DragType, IIngredient } from "../../utils/types";
-import { useAppDispatch, useAppLocation, useAppSelector } from "../../hooks";
+import { useAppDispatch, useAppSelector } from "../../hooks";
 import BurgerConstructorToppings from "./components/burger-constructor-toppings";
-import { addBurgerIngredient, resetBurgerIngredients, selectConstructorIngredients } from "../../features/burger-constructor/burger-constructor-slice";
-import { createOrder } from "../../features/create-order/create-order-slice";
+import { addBurgerIngredient, selectConstructorIngredients } from "../../features/burger-constructor/burger-constructor-slice";
 import BurgerConstructorPrice from "./components/burger-constructor-price";
 import BurgerConstructorEmptyState from "./components/burger-constructor-empty-state";
-import { ROUTES } from "../../utils/contants";
 import { getCookie } from "../../utils/cookie";
 import { getUser } from "../../features/user/user-slice";
 
+import useCheckout from "./use-checkout";
+
 function BurgerConstructor() {
   const dispatch = useAppDispatch();
-  const location = useAppLocation();
-  const navigate = useNavigate();
-
-  const { orderDetails, request } = useAppSelector((store) => store.createOrder);
-  const { user } = useAppSelector((store) => store.user);
+  const { checkout, disabled } = useCheckout();
   const constructorIngredients = useAppSelector((store) => selectConstructorIngredients(store.burgerConstructor));
 
   useEffect(() => {
@@ -50,28 +45,6 @@ function BurgerConstructor() {
       ),
   });
 
-  const handleCreateOrder = () => {
-    if (!user) {
-      navigate(ROUTES.LOGIN, { state: { from: location } });
-      return;
-    }
-
-    const ids = {
-      ingredients: constructorIngredients.map(({ _id }) => {
-        return _id;
-      }),
-    };
-
-    dispatch(createOrder(ids));
-  };
-
-  useEffect(() => {
-    if (!orderDetails) {
-      return;
-    }
-
-    dispatch(resetBurgerIngredients());
-  }, [request]);
 
   return (
     <>
@@ -93,8 +66,8 @@ function BurgerConstructor() {
                 type="primary"
                 size="large"
                 extraClass="ml-10"
-                onClick={handleCreateOrder}
-                disabled={request}
+                onClick={checkout}
+                disabled={disabled}
               >
                 Оформить заказ
               </Button>

@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createOrder } from "../create-order/create-order-slice";
 import { IIngredient, IngredientType } from "../../utils/types";
 
 interface BurgerConstructorState {
@@ -16,6 +17,9 @@ export const selectConstructorIngredients = (state: BurgerConstructorState) => {
 
   return [...toppings, ...buns];
 };
+
+export const selectConstructorPrice = ({ bun, toppings }: BurgerConstructorState) =>
+  toppings.reduce((total, ingredient) => total + ingredient.price, (bun?.price ?? 0) * 2);
 
 export const burgerConstructorSlice = createSlice({
   name: "burgerConstructor",
@@ -66,6 +70,9 @@ export const burgerConstructorSlice = createSlice({
     resetBurgerIngredients: () => {
       return initialState;
     },
+  },
+  extraReducers: (builder) => {
+    builder.addCase(createOrder.fulfilled, () => initialState);
   },
 });
 
