@@ -9,7 +9,7 @@ function BurgerConstructorPrice() {
 
   return (
     <>
-      <span className="text text_type_digits-medium mr-2" data-cy="constructor-price">{price}</span>
+      <span className="text text_type_digits-medium" data-cy="constructor-price">{price}</span>
       <CurrencyIcon type="primary" />
     </>
   );
