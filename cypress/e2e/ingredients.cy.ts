@@ -74,3 +74,29 @@ describe("burger ingredients", () => {
     });
   });
 });
+
+describe("direct ingredient links", () => {
+  const bunId = "643d69a5c3f7b9001cfa093c";
+
+  it("reports a missing ingredient after a successful response", () => {
+    let releaseResponse: () => void;
+    const responseReady = new Promise<void>((resolve) => {
+      releaseResponse = resolve;
+    });
+    cy.intercept("GET", "**/api/ingredients", async (request) => {
+      await responseReady;
+      request.reply({ body: { success: true, data: [] } });
+    });
+
+    cy.visit(`/#/ingredients/${bunId}`);
+    cy.contains('main [role="status"]', "Загружаем ингредиент…").should("be.visible");
+    cy.then(() => releaseResponse());
+    cy.contains('main [role="status"]', "Ингредиент не найден").should("be.visible");
+  });
+
+  it("reports an ingredient load failure", () => {
+    cy.intercept("GET", "**/api/ingredients", { statusCode: 503, body: { success: false } });
+    cy.visit(`/#/ingredients/${bunId}`);
+    cy.contains('main [role="alert"]', "Не удалось загрузить ингредиент.").should("be.visible");
+  });
+});
