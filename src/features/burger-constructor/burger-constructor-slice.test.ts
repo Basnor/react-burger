@@ -1,5 +1,12 @@
 import { IIngredient, IngredientType } from "../../utils/types";
-import { addBurgerIngredient, burgerConstructorSlice, moveBurgerIngredient, removeBurgerIngredient, resetBurgerIngredients } from "./burger-constructor-slice";
+import { createOrder } from "../create-order/create-order-slice";
+import {
+  addBurgerIngredient,
+  burgerConstructorSlice,
+  moveBurgerIngredient,
+  removeBurgerIngredient,
+  resetBurgerIngredients,
+} from "./burger-constructor-slice";
 
 const reducer = burgerConstructorSlice.reducer;
 
@@ -172,7 +179,7 @@ test("should handle burger topping ingredient being removed", () => {
   });
 });
 
-test("should handle burger bun ingredient being removed", () => {
+test("ignores bun removals through the topping action", () => {
   const previousState = {
     toppings: [addedToppingIngredient],
     bun: addedBunIngredient,
@@ -204,5 +211,25 @@ test("should handle burger ingredient being reset", () => {
 
   expect(reducer(previousState, resetBurgerIngredients())).toEqual({
     toppings: [],
+  });
+});
+
+describe("checkout", () => {
+  const cart = { bun: addedBunIngredient, toppings };
+  const request = {
+    ingredients: [...toppings.map(({ _id }) => _id), addedBunIngredient._id, addedBunIngredient._id],
+  };
+
+  test("clears the cart when the order is created", () => {
+    const response = { success: true, name: "Тестовый бургер", order: { number: 12345 } };
+    const state = reducer(cart, createOrder.fulfilled(response, "checkout", request));
+
+    expect(state).toEqual({ toppings: [] });
+  });
+
+  test("keeps the cart when checkout fails", () => {
+    const state = reducer(cart, createOrder.rejected(new Error("Checkout failed"), "checkout", request));
+
+    expect(state).toEqual(cart);
   });
 });
