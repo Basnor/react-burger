@@ -61,3 +61,15 @@
   align-items: center;
   justify-content: space-between;
 }
+
+.ingredients {
+  box-sizing: border-box;
+}
+
+.title {
+  display: none;
+}
+
+.message {
+  padding: 16px 56px 16px 12px;
+}

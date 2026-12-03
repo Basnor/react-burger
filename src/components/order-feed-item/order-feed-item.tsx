@@ -6,6 +6,7 @@ import styles from "./order-feed-item.module.css";
 import { useAppLocation, useAppSelector } from "../../hooks";
 import { IOrderFeedItem } from "../../utils/types";
 import { ROUTES } from "../../utils/contants";
+import { getOrderIngredients } from "../../utils/order-ingredients";
 import { getDay, getTime } from "../../utils/helpers";
 
 const MAX_VISIBLE_INGREDIENTS = 6;
@@ -19,8 +20,7 @@ function OrderFeedItem(props: OrderFeedItemProps) {
 
   const location = useAppLocation();
   const ingredients = useAppSelector((store) => store.ingredients.ingredients);
-  const orderIngredients = ingredients.filter((ingredient) => order.ingredients.includes(ingredient._id));
-  const orderPrice = orderIngredients.reduce((totalPrice, { price }) => totalPrice + price, 0);
+  const { items, price } = getOrderIngredients(order.ingredients, ingredients);
 
   return (
     <Link
@@ -40,19 +40,19 @@ function OrderFeedItem(props: OrderFeedItemProps) {
         {order.name}
       </p>
       <ul className={styles.ingredients}>
-        {orderIngredients
+        {items
           .slice(0, MAX_VISIBLE_INGREDIENTS)
-          .map((ingredient, index) => (
-            <li className={styles.ingredient} key={index}>
+          .map(({ ingredient }, index) => (
+            <li className={styles.ingredient} key={ingredient._id}>
               <img
                 className={styles.image}
                 src={ingredient.image_mobile}
                 alt={ingredient.name}
               />
-              {index === 0 && orderIngredients.length > MAX_VISIBLE_INGREDIENTS && (
+              {index === 0 && items.length > MAX_VISIBLE_INGREDIENTS && (
                 <div className={styles.overlay}>
                   <span className="text text_type_main-default">
-                    +{orderIngredients.length - MAX_VISIBLE_INGREDIENTS}
+                    +{items.length - MAX_VISIBLE_INGREDIENTS}
                   </span>
                 </div>
               )}
@@ -60,7 +60,7 @@ function OrderFeedItem(props: OrderFeedItemProps) {
           ))}
       </ul>
       <div className={`${styles.price} mt-1 mb-2`}>
-        <span className="text text_type_digits-default">{orderPrice}</span>
+        <span className="text text_type_digits-default">{price}</span>
         <CurrencyIcon type="primary" />
       </div>
     </Link>

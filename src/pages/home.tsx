@@ -16,9 +16,9 @@ function Home() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const state = location.state as { backgroundLocation?: Location };
+  const state = location.state as { backgroundLocation?: ReturnType<typeof useLocation> };
 
-  const { ingredients, ingredientDetails } = useAppSelector((store) => store.ingredients);
+  const { ingredients, ingredientDetails, request, error, loaded } = useAppSelector((store) => store.ingredients);
   const { ingredientId } = useParams<{ ingredientId?: string }>();
 
   useEffect(() => {
@@ -31,41 +31,37 @@ function Home() {
     return () => {
       dispatch(clearIngredientDetails());
     };
-  }, [ingredients, ingredientId]);
+  }, [dispatch, ingredients, ingredientId]);
 
-  const handleModalClose = () => {
-    navigate(state?.backgroundLocation?.pathname || ROUTES.HOME, {replace: true});
+  function handleModalClose() {
+    navigate(state?.backgroundLocation || ROUTES.HOME, { replace: true, preventScrollReset: true });
+  }
+
+  if (ingredientId && !state?.backgroundLocation) {
+    const missing = loaded && !request && !ingredients.some(({ _id }) => _id === ingredientId);
+
+    return (
+      <main className={styles.ingredient}>
+        {error ? (
+          <p role="alert">Не удалось загрузить ингредиент.</p>
+        ) : ingredientDetails?._id === ingredientId ? <Outlet /> : (
+          <p role="status">{missing ? "Ингредиент не найден" : "Загружаем ингредиент…"}</p>
+        )}
+      </main>
+    );
   }
 
   return (
     <main className={styles.wrapper}>
-      {state?.backgroundLocation ? (
-        <>
-          <DndProvider backend={HTML5Backend}>
-            <BurgerIngredients />
-            <BurgerConstructor />
-            <CustomDragLayer />
-          </DndProvider>
-          {ingredientDetails && (
-            <Modal onClose={handleModalClose}>
-              <Outlet />
-            </Modal>
-          )}
-        </>
-      ) : (
-        <>
-          {!ingredientDetails ? (
-            <DndProvider backend={HTML5Backend}>
-              <BurgerIngredients />
-              <BurgerConstructor />
-              <CustomDragLayer />
-            </DndProvider>
-          ) : (
-            <div className={styles.ingredient}>
-              <Outlet />
-            </div>
-          )}
-        </>
+      <DndProvider backend={HTML5Backend}>
+        <BurgerIngredients />
+        <BurgerConstructor />
+        <CustomDragLayer />
+      </DndProvider>
+      {ingredientId && ingredientDetails && (
+        <Modal onClose={handleModalClose}>
+          <Outlet />
+        </Modal>
       )}
     </main>
   );

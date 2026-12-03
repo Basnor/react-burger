@@ -29,7 +29,8 @@ const totalToday = 200;
 test("should return the initial state", () => {
   const initialState = {
     status: WebsocketStatus.OFFLINE,
-    error: '',
+    error: "",
+    hasSnapshot: false,
     orders: [],
     total: 0,
     totalToday: 0,
@@ -41,7 +42,8 @@ test("should return the initial state", () => {
 describe("WebSocket", () => {
   const initialState = {
     status: WebsocketStatus.OFFLINE,
-    error: '',
+    error: "",
+    hasSnapshot: false,
     orders: [],
     total: 0,
     totalToday: 0,
@@ -68,13 +70,17 @@ describe("WebSocket", () => {
   });
 
   test("should be closed", () => {
-    const action = { type: wsClose.type };
-    const state = reducer(initialState, action);
-
-    expect(state).toEqual({
+    const state = reducer({
       ...initialState,
-      status: WebsocketStatus.OFFLINE,
-    });
+      status: WebsocketStatus.ONLINE,
+      hasSnapshot: true,
+      error: "WebSocket error",
+      orders,
+      total,
+      totalToday,
+    }, wsClose());
+
+    expect(state).toEqual(initialState);
   });
 
   test("should get error", () => {
@@ -91,6 +97,7 @@ describe("WebSocket", () => {
     const action = {
       type: wsMessage.type,
       payload: {
+        success: true,
         orders,
         total,
         totalToday,
@@ -100,9 +107,33 @@ describe("WebSocket", () => {
 
     expect(state).toEqual({
       ...initialState,
+      hasSnapshot: true,
       orders,
       total,
       totalToday,
     });
+  });
+
+  test("marks a successful empty snapshot as received and clears the error", () => {
+    const state = reducer({ ...initialState, error: "WebSocket error" }, wsMessage({
+      success: true,
+      orders: [],
+      total: 0,
+      totalToday: 0,
+    }));
+
+    expect(state).toEqual({ ...initialState, hasSnapshot: true });
+  });
+
+  test("records a failed message without marking a snapshot as received", () => {
+    const state = reducer(initialState, wsMessage({
+      success: false,
+      message: "Feed unavailable",
+      orders: [],
+      total: 0,
+      totalToday: 0,
+    }));
+
+    expect(state).toEqual({ ...initialState, error: "Feed unavailable" });
   });
 });

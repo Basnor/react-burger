@@ -17,6 +17,7 @@ export const getIngredients = createAsyncThunk<IResponse & { data: IIngredient[]
 interface IngredientsState {
   request: boolean;
   error: boolean;
+  loaded: boolean;
   ingredients: IIngredient[];
   ingredientDetails?: IIngredient;
 }
@@ -24,6 +25,7 @@ interface IngredientsState {
 const initialState: IngredientsState = {
   request: false,
   error: false,
+  loaded: false,
   ingredients: [],
 };
 
@@ -51,6 +53,7 @@ export const ingredientsSlice = createSlice({
         state.error = !action.payload.success;
 
         if (action.payload.success) {
+          state.loaded = true;
           state.ingredients = action.payload.data;
         }
       })

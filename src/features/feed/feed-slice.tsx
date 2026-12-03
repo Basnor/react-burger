@@ -14,11 +14,13 @@ export const wsError = createAction<string, "FEED_WS_ERROR">("FEED_WS_ERROR");
 interface IFeedState {
   status: WebsocketStatus;
   error: string;
+  hasSnapshot: boolean;
 }
 
 const initialState: IFeedState & IOrderFeed = {
   status: WebsocketStatus.OFFLINE,
-  error: '',
+  error: "",
+  hasSnapshot: false,
   orders: [],
   total: 0,
   totalToday: 0,
@@ -36,20 +38,22 @@ export const feedSlice = createSlice({
       .addCase(wsOpen, (state) => {
         state.status = WebsocketStatus.ONLINE;
       })
-      .addCase(wsClose, (state) => {
-        state.status = WebsocketStatus.OFFLINE;
-        state.error = '';
-        state.orders = [];
-        state.total = 0;
-        state.totalToday = 0;
-      })
+      .addCase(wsClose, () => initialState)
       .addCase(wsError, (state, action) => {
         state.error = action.payload;
       })
       .addCase(wsMessage, (state, action) => {
-        state.orders = action.payload.orders;
-        state.total = action.payload.total;
-        state.totalToday = action.payload.totalToday;
+        const { success, message, orders, total, totalToday } = action.payload;
+        if (!success) {
+          state.error = message || "Не удалось загрузить ленту заказов";
+          return;
+        }
+
+        state.error = "";
+        state.hasSnapshot = true;
+        state.orders = orders;
+        state.total = total;
+        state.totalToday = totalToday;
       });
   },
 });

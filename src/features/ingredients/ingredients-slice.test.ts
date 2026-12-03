@@ -44,6 +44,7 @@ test("should return the initial state", () => {
   const initialState = {
     request: false,
     error: false,
+    loaded: false,
     ingredients: [],
   };
 
@@ -54,6 +55,7 @@ test("should handle an ingredient being detailed", () => {
   const previousState = {
     request: true,
     error: false,
+    loaded: true,
     ingredients: ingredients,
   };
 
@@ -63,9 +65,7 @@ test("should handle an ingredient being detailed", () => {
       initIngredientDetails({ ingredientId: currentIngredient._id })
     )
   ).toEqual({
-    request: true,
-    error: false,
-    ingredients: ingredients,
+    ...previousState,
     ingredientDetails: currentIngredient,
   });
 });
@@ -74,14 +74,14 @@ test("should handle an ingredient being cleared", () => {
   const previousState = {
     request: true,
     error: false,
+    loaded: true,
     ingredients: ingredients,
     ingredientDetails: currentIngredient,
   };
 
   expect(reducer(previousState, clearIngredientDetails())).toEqual({
-    request: true,
-    error: false,
-    ingredients: ingredients,
+    ...previousState,
+    ingredientDetails: undefined,
   });
 });
 
@@ -89,6 +89,7 @@ describe("get ingredients", () => {
   const initialState = {
     request: false,
     error: false,
+    loaded: false,
     ingredients: [],
   };
 
@@ -107,9 +108,8 @@ describe("get ingredients", () => {
     const state = reducer(initialState, action);
   
     expect(state).toEqual({
-      request: false,
+      ...initialState,
       error: true,
-      ingredients: [],
     });
   });
   
@@ -123,6 +123,7 @@ describe("get ingredients", () => {
     expect(state).toEqual({
       request: false,
       error: false,
+      loaded: true,
       ingredients: ingredients,
     });
   });
@@ -134,9 +135,8 @@ describe("get ingredients", () => {
     const state = reducer(initialState, action);
   
     expect(state).toEqual({
-      request: false,
+      ...initialState,
       error: true,
-      ingredients: [],
     });
   });
 });
